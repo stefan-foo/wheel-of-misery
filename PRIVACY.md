@@ -1,0 +1,53 @@
+# Privatnost pre objave
+
+Ovo je tehnički pregled za osobu koja objavljuje sajt. Primena propisa zavisi od
+stvarne obrade i publike. Proveri obaveštenje pre javnog puštanja u rad i pri promeni hostinga.
+
+## 1. Uređaj i izbor korisnika
+
+[Zakon o elektronskim komunikacijama, član 160, st. 4–5](https://www.parlament.gov.rs/upload/archive/files/lat/pdf/zakoni/13_saziv/302-23%20lat..pdf#page=107)
+obuhvata upis i pristup podacima u terminalnoj opremi. Domet pravila prevazilazi kolačiće.
+Za dobrovoljno čuvanje liste za sledeću posetu sajt traži izričit izbor.
+Pri otvaranju proverava samo sopstveni ključ u lokalnoj memoriji radi vraćanja prethodno
+zatražene funkcije. Ne postavlja poseban identifikator za odbijanje.
+Isključivanje pamćenja uklanja taj zapis. Opcija zvuka se ne pamti.
+
+[Zakon o zaštiti podataka o ličnosti, čl. 3, 4, 15 i 23](https://www.paragraf.rs/propisi/zakon_o_zastiti_podataka_o_licnosti.html)
+razlikuje ličnu i kućnu upotrebu od drugih obrada. Proceni posebno podatke posetilaca
+javnog sajta. Nemoj pretpostaviti da je celokupan rad javno dostupnog servisa lična
+upotreba samo zato što se veza šalje prijateljima. Izbor pamćenja sam za sebe ne
+daje dozvolu za obradu podataka o drugim ljudima u bilo koju svrhu.
+
+## 2. Posetioci iz EU
+
+Proveri gde je rukovalac osnovan, da li nudi uslugu ljudima u EU ili prati njihovo
+ponašanje u EU. Sama dostupnost sajta iz EU nije dovoljna da pokaže ciljano nuđenje.
+Pogledaj [GDPR, član 3 i uvodne odredbe 23 i 32](https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng/).
+Kada je primenljiv, proveri i obaveštavanje po članu 13. Ne oslanjaj se na unapred
+označeno polje kao pristanak. Posebno proveri nacionalna pravila koja primenjuju
+član 5(3) Direktive o privatnosti i elektronskim komunikacijama na ciljnim tržištima.
+[EDPB smernice 2/2023](https://www.edpb.europa.eu/documents/guideline/guidelines-22023-on-technical-scope-of-art-53-of-eprivacy-directive_en)
+objašnjavaju njihov tehnički domet.
+
+## 3. Provera stvarne konfiguracije
+
+- Objavi na zasebnom poreklu (protokol, domen i port). Druge aplikacije na istom
+  poreklu mogu da pristupe istom lokalnom skladištu.
+- U čistom profilu prati mrežne zahteve, zaglavlja Set-Cookie, kolačiće i skladište.
+  Ponovi proveru posle unosa, izvlačenja, uključivanja pamćenja, ponovne posete i brisanja.
+  Imena se ne smeju pojaviti u URL-u, zahtevima ili dnevnicima.
+- Proveri stvarne rokove i lokacije obrade mrežnih zapisa, ugovor, primaoce, eventualne
+  međunarodne prenose i bezbednosne funkcije. Na primer, [Cloudflare opisuje kolačiće
+  za određene režime zaštite](https://developers.cloudflare.com/fundamentals/reference/policies-compliances/cloudflare-cookies/).
+  Ne obećavaj da ceo domen nema kolačiće na osnovu samog izvornog koda aplikacije.
+- Dopuni javno obaveštenje proverenim podacima o rukovaocu, kontaktom i načinom
+  ostvarivanja prava, svrhama, pravnim osnovima, čuvanjem i primaocima podataka gde je
+  potrebno. Za nedoumice traži pravnu procenu konkretne obrade.
+
+## 4. Slične usluge
+
+[Wheel of Names](https://wheelofnames.com/faq/saving) opisuje automatsko lokalno čuvanje
+i mogućnost izbora između datoteke i oblaka. [Picker Wheel](https://pickerwheel.com/terms-and-conditions/)
+opisuje lokalno čuvanje za neregistrovane posetioce. Njihova praksa ne utvrđuje pravni
+osnov za ovaj sajt. Wheel of Misery koristi samo opciono lokalno pamćenje, bez naloga,
+slanja liste i čuvanja u oblaku.

@@ -1,0 +1,133 @@
+import { pegCount, impacts, deflection, strike } from '../public/mechanics.js'
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { angleAt, fieldAt, stopAngle, segments, removeName, randomIndex, validSession, sessionFrom } from '../public/wheel.js'
+
+test('izbor odbacuje višak pre deljenja sa ostatkom', t => {
+  const samples = [4294967295, 4]
+  t.mock.method(crypto, 'getRandomValues', buffer => { buffer[0] = samples.shift() })
+  assert.equal(randomIndex(3), 1)
+  assert.equal(samples.length, 0)
+  assert.throws(() => randomIndex(0), RangeError)
+})
+
+test('svaki red ima tačno zadati broj polja', () => {
+  for (const size of [0, 1, 2, 6, 77]) {
+    for (const copies of [1, 2, 5, 10]) {
+      const order = segments(size, copies)
+      assert.equal(order.length, size * copies)
+      for (let i = 0; i < size; i++) assert.equal(order.filter(x => x === i).length, copies)
+    }
+  }
+})
+
+test('pokazivač ostaje iznad izabranog polja i pri uzastopnim izvlačenjima', () => {
+  let start = 0
+  for (const size of [2, 6, 10, 31, 500]) {
+    for (let index = 0; index < size; index++) {
+      for (const offset of [-0.35, 0, 0.35]) {
+        const end = stopAngle(start, index, size, 5, offset)
+        const atPointer = ((-end % 360 + 360) % 360) * size / 360
+        assert.equal(Math.floor(atPointer), index)
+        assert.equal(fieldAt(end, size), index)
+        assert.equal(angleAt(start, end, 0), start)
+        assert.equal(angleAt(start, end, 1), end)
+        assert.equal(angleAt(start, end, 1.1), end)
+        let previous = Infinity
+        for (let frame = 1; frame <= 100; frame++) {
+          const step = angleAt(start, end, frame / 100) - angleAt(start, end, (frame - 1) / 100)
+          assert.ok(step > 0 && step < previous)
+          previous = step
+        }
+        start = end % 360
+      }
+    }
+  }
+})
+
+test('uklanja sve kopije imena, čuva druga imena', () => {
+  const rows = [' Živa', 'Ziva', 'ŽIVA', ''].map(text => ({ text }))
+  assert.deepEqual(removeName(rows, 'Živa'), [rows[1], rows[3]])
+})
+
+test('pamćenje zahteva pristanak i celovite podatke', () => {
+  const data = { agreed: true, rows: [], recent: ['Mila'], seconds: 5, copies: 5 }
+  assert.ok(validSession(data))
+  assert.ok(!validSession(null))
+  assert.ok(!validSession({}))
+  for (const bad of [
+    { agreed: false }, { rows: [null] }, { copies: 0 }, { seconds: '5' },
+    { rows: Array(201).fill('A') }, { rows: ['X'.repeat(121)] }, { recent: Array(6).fill('A') }
+  ]) {
+    assert.ok(!validSession({ ...data, ...bad }))
+  }
+})
+
+test('svaki udarac odgovara prolasku jednog klina, bez skoka na kraju', () => {
+  for (const count of [2, 6, 80, 2000]) {
+    for (const seconds of [1, 5, 10]) {
+      const start = -180 / count
+      const end = stopAngle(start, count - 1, count, seconds, 0.12)
+      const times = impacts(start, end, seconds)
+      const pitch = 360 / pegCount
+      assert.equal(times.length, Math.floor(end / pitch + 0.5) - Math.floor(start / pitch + 0.5))
+      for (const t of times) {
+        const index = angleAt(start, end, t / seconds) / pitch - 0.5
+        assert.ok(Math.abs(index - Math.round(index)) < 1e-9)
+      }
+      assert.ok(times.at(-1) - times.at(-2) > times[1] - times[0])
+      assert.equal(Math.abs(deflection(times, seconds, 0)), 0)
+    }
+  }
+  assert.ok(deflection([0], 0.02, 1) < -20)
+  assert.ok(deflection([0], 0.06, 1) > 0)
+  assert.equal(Math.abs(deflection([0], 0.4, 1)), 0)
+})
+
+test('zvuk udarca je kratak, čujan i stišava se', () => {
+  const amplitudes = strike(48000).map(Math.abs)
+  assert.equal(amplitudes.length, 2016)
+  assert.ok(Math.max(...amplitudes) > 0.3)
+  assert.ok(Math.max(...amplitudes) < 1)
+  assert.ok(Math.max(...amplitudes.slice(-100)) < 0.002)
+})
+test('prva poseta nema stanje, prazna i popunjena lista se učitavaju bez primera', () => {
+  assert.equal(sessionFrom(null), null)
+  for (const rows of [[], ['Pica', 'Supa']]) {
+    const data = { agreed: true, rows, recent: ['Supa'], seconds: 3, copies: 5 }
+    assert.deepEqual(sessionFrom(JSON.stringify(data)), data)
+  }
+  assert.throws(() => sessionFrom('null'))
+  assert.throws(() => sessionFrom('{'))
+})
+
+test('prihvaćeni raspon ima cele grupe, uključujući poslednju, bez pristrasnosti', t => {
+  let samples
+  t.mock.method(crypto, 'getRandomValues', buffer => { buffer[0] = samples.shift() })
+  for (const count of [2, 3, 6, 10, 80, 2000]) {
+    const limit = Math.floor(2 ** 32 / count) * count
+    for (let i = 0; i < count; i++) {
+      samples = [i, limit - count + i]
+      assert.equal(randomIndex(count), i)
+      assert.equal(randomIndex(count), i)
+    }
+    if (limit < 2 ** 32) {
+      samples = [limit, 2 ** 32 - 1, 1]
+      assert.equal(randomIndex(count), 1)
+      assert.equal(samples.length, 0)
+    }
+  }
+})
+
+test('svih šest mogućih izbora indeksa za tri polja daju različite rasporede', t => {
+  const orders = new Set()
+  let samples
+  t.mock.method(crypto, 'getRandomValues', buffer => { buffer[0] = samples.shift() })
+  for (let i = 0; i < 3; i++) {
+    for (let j = 0; j < 2; j++) {
+      samples = [i, j]
+      orders.add(segments(3, 1, true).join())
+    }
+  }
+  assert.equal(orders.size, 6)
+})
