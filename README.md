@@ -1,8 +1,6 @@
 # Wheel of Misery
 
-A free, fast, mobile-friendly random wheel for names or any other options.
-Spins take six seconds by default, with sound on. Your list and results stay in
-your browser. Saving them between visits is optional and off by default.
+Spin a wheel to pick a name or choose between options at random.
 
 [Spin the wheel](https://wheel.byintent.dev/) · [Privacy and data](https://wheel.byintent.dev/privacy)
 
@@ -20,10 +18,10 @@ surrounding spaces. The wheel supports up to 200 rows of 120 characters each.
 
 - **Copies** repeats every row equally and shuffles the segments. To give one
   option more chances, enter it on multiple rows.
-- **Settings** changes spin duration and controls saving. With reduced motion
+- **Settings** changes the six-second spin duration and controls saving. With reduced motion
   enabled, the result appears immediately without clicks.
-- **Sound** toggles the mechanical clicks for this visit. The app synthesizes
-  them locally when a peg hits the pointer.
+- **Sound** is on by default. Mute it for this visit with the speaker icon.
+  The app generates each click when a peg hits the pointer.
 
 ## How the draw works
 
@@ -38,7 +36,7 @@ and previous draws have no effect on the choice. Consecutive results can match.
 
 ## Privacy
 
-The app has no accounts, tracking cookies, analytics or backend. **Remember on
+The app has no accounts, tracking cookies, analytics or backend. Saving is off by default. **Remember on
 this device** stores the list, copies, duration and last five results in
 `localStorage`. Turning it off deletes the saved record. Hosting still involves
 network requests. See the [privacy notice](public/privacy.html) for details.
