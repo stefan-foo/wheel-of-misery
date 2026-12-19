@@ -82,7 +82,7 @@
         </svg>
       </button>
       <div id="selection" hidden>
-        <strong id="chosen" dir="auto"></strong>
+        <label id="chosen" for="go" dir="auto"></label>
         <button id="remove" title="Remove selected option" aria-label="Remove selected option"><svg><use href="#x"/></svg></button>
       </div>
       <span id="announcement" class="sr-only" role="status"></span>
@@ -122,6 +122,15 @@
     <span id="removed"><bdi id="removed-name"></bdi> removed</span>
     <button id="undo" aria-describedby="removed">Undo</button>
   </div>
+  <dialog id="consent" aria-labelledby="consent-title" aria-describedby="consent-purpose consent-details">
+    <h2 id="consent-title" tabindex="-1" autofocus>Remember this wheel?</h2>
+    <p id="consent-purpose">Your browser can save your list and settings for next time.</p>
+    <p id="consent-details">History clears on reload. Turn off saving in Settings to delete your data. <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></p>
+    <div class="line">
+      <button id="decline" class="close">No thanks</button>
+      <button id="allow">Allow</button>
+    </div>
+  </dialog>
   <dialog id="preferences" aria-labelledby="preferences-title">
     <button class="close" aria-label="Close"><svg><use href="#x"/></svg></button>
     <h2 id="preferences-title">Settings</h2>

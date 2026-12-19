@@ -105,6 +105,10 @@ canvas { width: 100%; inset: 0; will-change: transform; border-radius: 50% }
 #sound[aria-pressed="false"] .audible, #sound[aria-pressed="true"] .muted { display: none }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
 #selection {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
   position: absolute;
   z-index: 1;
   inset: 0;
@@ -122,8 +126,24 @@ canvas { width: 100%; inset: 0; will-change: transform; border-radius: 50% }
   overflow-wrap: anywhere;
   pointer-events: none;
 }
-#chosen { display: block; font-size: clamp(2.4rem, 9vw, 5rem); line-height: 1.15; font-weight: 800; letter-spacing: -.035em }
-#selection.long #chosen { font-size: clamp(1rem, 4vw, 1.65rem); max-height: 40svh; overflow: auto; pointer-events: auto }
+#chosen {
+  min-height: 0;
+  font-size: clamp(2.4rem, 9vw, 5rem);
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -.035em;
+}
+@supports (text-box: trim-both cap alphabetic) {
+  #selection:not(.long) #chosen { text-box: trim-both cap alphabetic; padding-block: .2em }
+}
+#selection.long #chosen {
+  font-size: clamp(1rem, 4vw, 1.65rem);
+  line-height: 1.35;
+  max-height: 40svh;
+  cursor: pointer;
+  overflow: auto;
+  pointer-events: auto;
+}
 #remove {
   position: absolute;
   top: 50%;
@@ -136,8 +156,6 @@ canvas { width: 100%; inset: 0; will-change: transform; border-radius: 50% }
 #remove svg { width: 28px; height: 28px; padding: 3px; border-radius: 50%; background: #ffffff80 }
 #remove:hover svg { background: var(--sheet) }
 #remove:focus-visible { outline-offset: -5px }
-#selection.docked { inset: auto 0 4%; padding: 10px 50px; border-radius: 12px }
-#selection.docked #chosen { font-size: 1.15rem }
 .row.selected { background: color-mix(in srgb, var(--choice) 55%, white); border-radius: 8px; border-color: transparent; padding-left: 8px }
 .row.selected textarea { font-weight: 750 }
 .wheel:not(.ready) { visibility: hidden }
@@ -236,7 +254,13 @@ dialog {
 dialog::backdrop { background: #18192085 }
 dialog .primary { width: 100%; margin: 8px auto 0 }
 dialog .close[aria-label] { position: absolute; right: 8px; top: 15px; width: 44px; color: var(--quiet) }
-#records { text-align: left }
+#consent, #records { text-align: left }
+#consent-title { outline: none }
+#consent p { margin-top: 12px; line-height: 1.5 }
+#consent-details { color: var(--quiet); font-size: .9rem }
+#consent .line { margin-top: 20px }
+#consent button { flex: 1; border: 1px solid var(--edge); background: var(--paper) }
+#consent button:hover { border-color: var(--action) }
 #records-title { padding-right: 30px }
 #recent { padding-left: 24px }
 #recent li { border-bottom: 1px solid var(--line); padding: 10px 0; font-weight: 600; overflow-wrap: anywhere }

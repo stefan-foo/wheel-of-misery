@@ -12,7 +12,8 @@ Start with two or more options. Enter adds a row, and pasting several lines
 replaces the current row with one option per line. Use Done or Escape to finish
 editing. Backspace on an empty row returns to the end of the previous one.
 
-Tap the wheel to spin. Tap again for another draw, or use × on the result to
+Tap the wheel to spin. The result stays in the center of the wheel.
+Tap again for another draw, or use × on the result to
 remove all matching entries and their segments. Matching ignores case and
 surrounding spaces. The popup at the bottom shows the removed option. Select
 **Undo** to restore the rows and their segments.
@@ -45,9 +46,11 @@ and previous draws have no effect on the choice. Consecutive results can match.
 
 ## Privacy
 
-Saving is off by default. **Remember on this device** keeps the current options,
+Saving is off by default. Choose **Allow** on the first visit or turn on
+**Remember on this device** in Settings to keep the current options,
 copies, spin duration and appearance in `localStorage` without an expiration date. Turn it
-off to delete the saved record. History holds up to five draws in memory and
+off to delete the saved record. **No thanks** leaves storage untouched, so the
+prompt returns on the next visit. History holds up to five draws in memory and
 starts empty on every reload. Undo also stays in memory. The wheel removes previously saved results when
 it loads a valid older record and storage is writable.
 

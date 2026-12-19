@@ -8,6 +8,9 @@ stvarne obrade i publike. Proveri obaveštenje pre javnog puštanja u rad i pri 
 [Zakon o elektronskim komunikacijama, član 160, st. 4–5](https://www.parlament.gov.rs/upload/archive/files/lat/pdf/zakoni/13_saziv/302-23%20lat..pdf#page=107)
 obuhvata upis i pristup podacima u terminalnoj opremi. Domet pravila prevazilazi kolačiće.
 Za dobrovoljno čuvanje liste za sledeću posetu sajt traži izričit izbor.
+Kada ne postoji zapis, dijalog nudi „No thanks” i „Allow”. Odbijanje ili zatvaranje
+ne upisuje podatke, pa se pitanje ponavlja pri sledećem otvaranju.
+Pamćenje može da se uključi i isključi u podešavanjima.
 Pri otvaranju proverava samo sopstveni ključ u lokalnoj memoriji radi vraćanja prethodno
 zatražene funkcije. Ne postavlja poseban identifikator za odbijanje.
 Isključivanje pamćenja uklanja taj zapis. Čuvaju se samo izbor korisnika, popunjene

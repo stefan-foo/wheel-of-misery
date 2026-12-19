@@ -27,6 +27,7 @@ const purge = byId('purge')
 const limit = byId('limit')
 const done = byId('done')
 const preferences = byId('preferences')
+const consent = byId('consent')
 const snackbar = byId('snackbar')
 const undo = byId('undo')
 let nextColor = 0
@@ -37,7 +38,6 @@ let order = []
 let shuffled = false
 let spinning = false
 let selected
-let settleTimer
 let removal
 let undoTimer
 
@@ -59,7 +59,10 @@ function restore() {
   try {
     const raw = localStorage.getItem(storageKey)
     const data = sessionFrom(raw)
-    if (data === null) return
+    if (data === null) {
+      consent.showModal()
+      return
+    }
     remember.checked = true
 
     nextColor = 0
@@ -114,12 +117,17 @@ byId('settings').onclick = () => {
   byId('storage-status').textContent = warning.textContent
   preferences.showModal()
 }
+byId('allow').onclick = () => {
+  chooseStorage(true)
+  consent.close()
+}
 purge.onclick = eraseStorage
 remember.onchange = () => chooseStorage(remember.checked)
 window.addEventListener('storage', event => {
   if (event.key !== storageKey && event.key !== null) return
   if (!event.newValue) remember.checked = false
-  else if (remember.checked) {
+  else if (remember.checked || consent.open) {
+    consent.close()
     remember.checked = false
     purge.hidden = false
     warning.textContent = 'Your list changed in another tab. Reload to see the saved version.'
@@ -425,40 +433,11 @@ appearance.onchange = () => {
 }
 
 function clearSelection() {
-  clearTimeout(settleTimer)
   for (const animation of selection.getAnimations()) animation.cancel()
   selection.hidden = true
   selected = undefined
   rows.querySelector('.selected')?.classList.remove('selected')
   byId('announcement').textContent = ''
-}
-
-function settle(row) {
-  const target = row.getBoundingClientRect()
-  const list = rows.getBoundingClientRect()
-  const from = selection.getBoundingClientRect()
-  const visible = target.top >= Math.max(0, list.top) && target.bottom <= Math.min(innerHeight, list.bottom)
-  row.classList.add('selected')
-  if (!visible || selection.contains(document.activeElement)) {
-    selection.classList.add('docked')
-    const to = selection.getBoundingClientRect()
-    if (!motion.matches) selection.animate([
-      { transform: 'translateY(' + (from.top - to.top) + 'px) scale(' + from.width / to.width + ')' },
-      { transform: 'none' }
-    ], { duration: 330, easing: 'ease-out' })
-    return
-  }
-  if (motion.matches) {
-    selection.hidden = true
-    return
-  }
-  const dx = target.left + target.width / 2 - from.left - from.width / 2
-  const dy = target.top + target.height / 2 - from.top - from.height / 2
-  const travel = selection.animate([
-    { transform: 'none', opacity: 1 },
-    { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + target.height / from.height + ')', opacity: 0 }
-  ], { duration: 440, easing: 'cubic-bezier(.45,0,.2,1)' })
-  travel.onfinish = () => { selection.hidden = true }
 }
 
 function finish(entry) {
@@ -472,16 +451,15 @@ function finish(entry) {
   selection.style.setProperty('--choice', entry.color)
   chosen.textContent = name
   byId('announcement').textContent = 'Selected · ' + name
-  selection.classList.remove('docked')
+  row.classList.add('selected')
   selection.classList.toggle('long', name.length > 10)
   selection.hidden = false
   if (!motion.matches) {
     selection.animate([
-      { transform: 'translateY(-' + disc.offsetHeight * 0.29 + 'px) scale(.35)', opacity: 0 },
+      { transform: 'scale(.82)', opacity: 0 },
       { transform: 'none', opacity: 1 }
     ], { duration: 420, easing: 'cubic-bezier(.18,.76,.22,1)' })
   }
-  settleTimer = setTimeout(() => settle(row), 1750)
 }
 
 function spin() {
