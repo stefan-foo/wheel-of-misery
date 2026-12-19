@@ -26,7 +26,7 @@ test('zvuk počinje tek pri prvom okretanju, a utišavanje važi do ponovnog ukl
   }
   t.after(() => { delete globalThis.AudioContext })
 
-  const { startSound, playImpacts, toggleSound } = await import('../public/assets/sound.js')
+  const { startSound, playImpact, playImpacts, toggleSound } = await import('../public/assets/sound.js')
   assert.equal(contexts, 0)
   await startSound()
   assert.equal(contexts, 1)
@@ -38,6 +38,7 @@ test('zvuk počinje tek pri prvom okretanju, a utišavanje važi do ponovnog ukl
   assert.equal(await toggleSound(), false)
   assert.equal(gains[0].value, 0)
   await startSound()
+  playImpact(0.6)
   const contacts = [{ time: 0.04, strength: 1 }, { time: 0.13, strength: 0.5 }]
   playImpacts(contacts, 0)
   assert.deepEqual(starts, [0.03])
@@ -48,6 +49,12 @@ test('zvuk počinje tek pri prvom okretanju, a utišavanje važi do ponovnog ukl
   assert.deepEqual(gains.slice(1).map(gain => gain.value), [1, 0.5])
   assert.ok(gains[0].value > 0)
   assert.equal(contexts, 1)
+
+  await startSound()
+  starts.length = 0
+  playImpact(0.6)
+  assert.deepEqual(starts, [0])
+  assert.equal(gains.at(-1).value, 0.6)
 
   await startSound()
   starts.length = 0

@@ -43,20 +43,23 @@ export async function startSound() {
 export function playImpacts(contacts, elapsed) {
   while (next < contacts.length && contacts[next].time <= elapsed + 0.04) {
     const { time, strength } = contacts[next++]
-    const delay = time - elapsed
-    if (!enabled || audio?.state !== 'running' || delay < -0.025) continue
-    const when = audio.currentTime + Math.max(0, delay)
-    // Keep distinct launch hits, but skip collisions after a clock stall.
-    const spacing = when - lastHit
-    if (spacing < 0.004) continue
-    lastHit = when
-    const source = audio.createBufferSource()
-    source.buffer = buffer
-    const volume = audio.createGain()
-    // Soften the rapid opening clicks while their tails overlap.
-    volume.gain.value = strength * Math.min(1, spacing / 0.012)
-    volume.connect(output)
-    source.connect(volume)
-    source.start(when)
+    playImpact(strength, time - elapsed)
   }
+}
+
+export function playImpact(strength, delay = 0) {
+  if (!enabled || audio?.state !== 'running' || delay < -0.025) return
+  const when = audio.currentTime + Math.max(0, delay)
+  // Keep distinct launch hits, but skip collisions after a clock stall.
+  const spacing = when - lastHit
+  if (spacing < 0.004) return
+  lastHit = when
+  const source = audio.createBufferSource()
+  source.buffer = buffer
+  const volume = audio.createGain()
+  // Soften the rapid opening clicks while their tails overlap.
+  volume.gain.value = strength * Math.min(1, spacing / 0.012)
+  volume.connect(output)
+  source.connect(volume)
+  source.start(when)
 }

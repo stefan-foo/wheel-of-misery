@@ -12,8 +12,13 @@ Start with two or more options. Enter adds a row, and pasting several lines
 replaces the current row with one option per line. Use Done or Escape to finish
 editing. Backspace on an empty row returns to the end of the previous one.
 
-Tap the wheel to spin. The result stays in the center of the wheel.
-Tap again for another draw, or use × on the result to
+Tap inside the wheel or press Space for a timed spin. Space leaves typing,
+dialogs and focused controls alone. To spin by hand, drag around the rim in
+either direction and release while moving. A faster flick spins longer, up to
+eight seconds. Pause before letting go to cancel.
+
+The result stays in the center. Click the background to dismiss it, tap the
+wheel for another draw, or use × on the result to
 remove all matching entries and their segments. Matching ignores case and
 surrounding spaces. The popup at the bottom shows the removed option. Select
 **Undo** to restore the rows and their segments.
@@ -27,7 +32,7 @@ The wheel supports up to 200 rows of 120 characters each.
   to repeat the list in order again. Reloading also starts in list order.
 - **Appearance** in Settings follows your browser by default. Choose **Light**
   or **Dark** to override it, or **System** to follow the browser again.
-- **Settings** also controls saving and spin duration. The default spin lasts eight
+- **Tap duration** in Settings applies to taps and keyboard spins. The default is eight
   seconds, with a quick start and a gradual stop. With reduced motion enabled,
   the result appears immediately without clicks.
 - **Sound** is on by default. Mute it for this visit with the speaker icon.
@@ -41,7 +46,7 @@ For *n* segments, it rejects the incomplete group at the top of the range
 before taking the remainder modulo *n*. That gives each index the same number
 of possible inputs. The Fisher–Yates shuffle uses the same sampling method.
 
-The app chooses the segment before animation begins. Frame rate, spin duration
+The app chooses a random segment when you tap or release a flick. Direction, speed, spin duration
 and previous draws have no effect on the choice. Consecutive results can match.
 
 ## Privacy

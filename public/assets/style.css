@@ -87,7 +87,13 @@ main {
   box-shadow: 0 8px 20px #25253612;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
+.wheel:enabled .rotor { touch-action: pinch-zoom; cursor: grab }
+.wheel:enabled .hub { pointer-events: auto; touch-action: pan-y pinch-zoom }
+.wheel.turning, .wheel.turning * { cursor: grabbing }
+.wheel.turning + #selection { visibility: hidden }
 canvas, .hub, .pointer { position: absolute; display: block }
 canvas { width: 100%; inset: 0; will-change: transform; border-radius: 50% }
 .hub {
@@ -140,10 +146,9 @@ canvas { width: 100%; inset: 0; will-change: transform; border-radius: 50% }
   font-size: clamp(1rem, 4vw, 1.65rem);
   line-height: 1.35;
   max-height: 40svh;
-  cursor: pointer;
   overflow: auto;
-  pointer-events: auto;
 }
+#chosen.scrollable { pointer-events: auto }
 #remove {
   position: absolute;
   top: 50%;

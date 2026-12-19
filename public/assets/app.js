@@ -1,7 +1,8 @@
-import { defaultDuration, durations, repetitions, segments, stopAngle, randomIndex,
+import { defaultDuration, durations, repetitions, segments, landingArc, stopAngle, randomIndex,
   removeName, storageKey, sessionFrom, maxLength, maxRows } from './wheel.js'
-import { advance, angleAt, impacts, deflection } from './mechanics.js'
-import { toggleSound, startSound, playImpacts } from './sound.js'
+import { bindWheel } from './gestures.js'
+import { advance, angleAt, impacts, deflection, handSpin, pegCount, impactStrength } from './mechanics.js'
+import { toggleSound, startSound, playImpact, playImpacts } from './sound.js'
 import { setAppearance } from './appearance.js'
 import { draw, color } from './disc.js'
 
@@ -37,6 +38,7 @@ let angle = 0
 let order = []
 let shuffled = false
 let spinning = false
+let hand
 let selected
 let removal
 let undoTimer
@@ -157,12 +159,13 @@ function controls() {
   const size = options().length
   go.classList.toggle('incomplete', size < 2)
   go.disabled = spinning || size < 2
-  shuffle.disabled = spinning || size < 2
+  const busy = spinning || Boolean(hand)
+  shuffle.disabled = busy || size < 2
   shuffle.classList.toggle('shuffled', shuffled)
-  byId('clear').disabled = spinning || !size
-  byId('add').disabled = copies.disabled = seconds.disabled = byId('history').disabled = spinning
-  rows.inert = spinning
-  byId('settings').disabled = spinning
+  byId('clear').disabled = busy || !size
+  byId('add').disabled = copies.disabled = seconds.disabled = byId('history').disabled = busy
+  rows.inert = busy
+  byId('settings').disabled = busy
   go.setAttribute('aria-label', spinning ? 'Spinning' : 'Spin the wheel')
   byId('count').textContent = '(' + size + ')'
 }
@@ -184,7 +187,7 @@ function update() {
     row.querySelector('button').setAttribute('aria-label', 'Remove ' + (name || 'row ' + (i + 1)))
   }
   angle = 0
-  disc.style.transform = 'rotate(0deg)'
+  rotate(0)
   draw(disc, entries, order)
   controls()
 }
@@ -452,8 +455,10 @@ function finish(entry) {
   chosen.textContent = name
   byId('announcement').textContent = 'Selected · ' + name
   row.classList.add('selected')
-  selection.classList.toggle('long', name.length > 10)
+  const long = name.length > 10
+  selection.classList.toggle('long', long)
   selection.hidden = false
+  chosen.classList.toggle('scrollable', long && chosen.scrollHeight > chosen.clientHeight + 1)
   if (!motion.matches) {
     selection.animate([
       { transform: 'scale(.82)', opacity: 0 },
@@ -462,33 +467,108 @@ function finish(entry) {
   }
 }
 
-function spin() {
+function rotate(degrees) {
+  disc.style.transform = 'rotate(' + degrees + 'deg)'
+}
+
+function stopReturn() {
+  for (const animation of disc.getAnimations()) animation.cancel()
+}
+
+function turn(rotation, time) {
+  if (!hand) {
+    stopReturn()
+    stopEditing()
+    hand = { rotation: 0, time, hits: [] }
+    go.classList.add('turning')
+    controls()
+    if (!motion.matches) startSound().catch(audioBlocked)
+  }
+  const pitch = 360 / pegCount
+  const peg = degrees => Math.floor((angle + degrees) / pitch + 0.5)
+  if (!motion.matches && peg(rotation) !== peg(hand.rotation)) {
+    const speed = (rotation - hand.rotation) * 1000 / Math.max(12, time - hand.time)
+    const strength = impactStrength(speed)
+    playImpact(strength)
+    hand.hits.push({ time: performance.now() / 1000, strength: Math.sign(speed) * strength })
+    if (!hand.frame) flexPawl()
+  }
+  hand.time = time
+  hand.rotation = rotation
+  rotate(angle + rotation)
+}
+
+function flexPawl() {
+  const now = performance.now() / 1000
+  hand.hits = hand.hits.filter(hit => now - hit.time < 0.35)
+  pawl.style.transform = 'rotate(' + deflection(hand.hits, now, 1) + 'deg)'
+  hand.frame = hand.hits.length ? requestAnimationFrame(flexPawl) : undefined
+}
+
+function releaseHand() {
+  cancelAnimationFrame(hand.frame)
+  go.classList.remove('turning')
+  hand = undefined
+}
+
+function cancelTurn() {
+  const rotation = hand.rotation
+  releaseHand()
+  pawl.style.transform = ''
+  rotate(angle)
+  if (!motion.matches) {
+    const remainder = (rotation % 360 + 540) % 360 - 180
+    disc.animate([{ transform: 'rotate(' + (angle + remainder) + 'deg)' },
+      { transform: disc.style.transform }], { duration: 180, easing: 'ease-out' })
+  }
+  controls()
+}
+
+function spin(velocity) {
   if (spinning || options().length < 2) return
+  stopReturn()
   dismissUndo()
   stopEditing()
   clearSelection()
   const startTime = performance.now()
+  const previousHits = hand ? hand.hits.map(hit => ({ ...hit, time: hit.time - startTime / 1000 })) : []
+  if (hand) {
+    angle += hand.rotation
+    releaseHand()
+  }
   spinning = true
   controls()
   const index = randomIndex(order.length)
-  const entries = options()
-  const entry = entries[order[index]]
-  const duration = Number(seconds.value)
+  const entry = options()[order[index]]
   const offset = (randomIndex(701) - 350) / 1000
-  const end = stopAngle(angle, index, order.length, duration, offset)
-  const reduced = motion.matches
-  const contacts = impacts(angle, end, duration)
-  if (!reduced) startSound().catch(audioBlocked)
+  const direction = velocity === undefined ? 1 : Math.sign(velocity)
   const start = angle
+  let duration = Number(seconds.value)
+  let end, decay
+  if (velocity === undefined) {
+    end = stopAngle(start, index, order.length, duration, offset)
+  } else {
+    const arc = landingArc(start, index, order.length, offset, direction)
+    const plan = handSpin(start, arc, velocity)
+    end = plan.end
+    duration = plan.seconds
+    decay = plan.decay
+  }
+  const reduced = motion.matches
+  const contacts = reduced ? [] : impacts(start, end, duration, decay)
+  if (!reduced) startSound().catch(audioBlocked)
   let progress = 0
   function frame() {
     const elapsedFraction = (performance.now() - startTime) / (duration * 1000)
-    progress = reduced ? 1 : advance(start, end, progress, elapsedFraction)
-    angle = angleAt(start, end, progress)
-    disc.style.transform = 'rotate(' + angle + 'deg)'
+    progress = reduced ? 1 : advance(start, end, progress, elapsedFraction, decay)
+    angle = angleAt(start, end, progress, decay)
+    rotate(angle)
     if (!reduced) {
       const elapsed = progress * duration
-      pawl.style.transform = 'rotate(' + deflection(contacts, elapsed, duration - elapsed) + 'deg)'
+      const remaining = duration - elapsed
+      const swing = direction * deflection(contacts, elapsed, remaining)
+        + deflection(previousHits, elapsed, remaining)
+      pawl.style.transform = 'rotate(' + swing + 'deg)'
       playImpacts(contacts, elapsed)
     }
     if (progress < 1) requestAnimationFrame(frame)
@@ -497,7 +577,10 @@ function spin() {
   requestAnimationFrame(frame)
 }
 
-go.onclick = spin
+bindWheel(go, { spin, turn, cancel: cancelTurn })
+document.addEventListener('click', event => {
+  if (event.target.matches('body, header, main, .stage, .editor, .sheet, footer')) selection.hidden = true
+})
 byId('remove').onclick = event => removeChoice(event.currentTarget)
 
 function positionUndo() {
@@ -559,7 +642,7 @@ undo.onclick = () => {
   shuffled = previous.shuffled
   showRows()
   angle = previous.angle
-  disc.style.transform = 'rotate(' + angle + 'deg)'
+  rotate(angle)
   save()
   byId('announcement').textContent = 'Removal undone'
   if (keyboard) go.focus({ preventScroll: true })

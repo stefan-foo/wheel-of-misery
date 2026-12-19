@@ -23,9 +23,13 @@ export function segments(size, copies, mix = false) {
 }
 
 // Field zero starts at twelve o'clock. Land in the central 70% of a field.
-export function stopAngle(start, index, count, seconds, offset) {
+export function landingArc(start, index, count, offset, direction) {
   const target = -(index + 0.5 + offset) * 360 / count
-  const travel = ((target - start) % 360 + 360) % 360
+  return ((direction * (target - start)) % 360 + 360) % 360
+}
+
+export function stopAngle(start, index, count, seconds, offset) {
+  const travel = landingArc(start, index, count, offset, 1)
   // Eleven full turns at eight seconds, plus the arc to the chosen field.
   const turns = Math.round(seconds * 11 / 8)
   return start + turns * 360 + travel
