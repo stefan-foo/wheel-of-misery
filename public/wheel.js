@@ -1,4 +1,5 @@
-export const durations = [1, 3, 5, 8, 10]
+export const defaultDuration = 6
+export const durations = [1, 3, 5, defaultDuration, 8, 10]
 export const repetitions = [1, 2, 3, 4, 5, 10]
 
 export function randomIndex(count) {
@@ -25,12 +26,7 @@ export function segments(size, copies, mix = copies > 1) {
 export function stopAngle(start, index, count, seconds, offset) {
   const target = -(index + 0.5 + offset) * 360 / count
   const travel = ((target - start) % 360 + 360) % 360
-  return start + Math.ceil(seconds * 1.2) * 360 + travel
-}
-
-export function angleAt(start, end, progress) {
-  if (progress >= 1) return end
-  return start + (end - start) * (1 - (1 - progress) ** 2)
+  return start + seconds * 360 + travel
 }
 
 export function fieldAt(angle, count) {

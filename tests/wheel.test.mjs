@@ -1,7 +1,7 @@
-import { pegCount, impacts, deflection, strike } from '../public/mechanics.js'
+import { advance, angleAt, pegCount, impacts, deflection, strike } from '../public/mechanics.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { angleAt, fieldAt, stopAngle, segments, removeName, randomIndex, validSession, sessionFrom } from '../public/wheel.js'
+import { defaultDuration, durations, fieldAt, stopAngle, segments, removeName, randomIndex, validSession, sessionFrom } from '../public/wheel.js'
 
 test('izbor odbacuje višak pre deljenja sa ostatkom', t => {
   const samples = [4294967295, 4]
@@ -65,10 +65,11 @@ test('pamćenje zahteva pristanak i celovite podatke', () => {
 
 test('svaki udarac odgovara prolasku jednog klina, bez skoka na kraju', () => {
   for (const count of [2, 6, 80, 2000]) {
-    for (const seconds of [1, 5, 10]) {
+    for (const seconds of durations) {
       const start = -180 / count
       const end = stopAngle(start, count - 1, count, seconds, 0.12)
-      const times = impacts(start, end, seconds)
+      const contacts = impacts(start, end, seconds)
+      const times = contacts.map(contact => contact.time)
       const pitch = 360 / pegCount
       assert.equal(times.length, Math.floor(end / pitch + 0.5) - Math.floor(start / pitch + 0.5))
       for (const t of times) {
@@ -76,12 +77,12 @@ test('svaki udarac odgovara prolasku jednog klina, bez skoka na kraju', () => {
         assert.ok(Math.abs(index - Math.round(index)) < 1e-9)
       }
       assert.ok(times.at(-1) - times.at(-2) > times[1] - times[0])
-      assert.equal(Math.abs(deflection(times, seconds, 0)), 0)
+      assert.equal(Math.abs(deflection(contacts, seconds, 0)), 0)
     }
   }
-  assert.ok(deflection([0], 0.02, 1) < -20)
-  assert.ok(deflection([0], 0.06, 1) > 0)
-  assert.equal(Math.abs(deflection([0], 0.4, 1)), 0)
+  assert.ok(deflection([{ time: 0, strength: 1 }], 0.02, 1) < -20)
+  assert.ok(deflection([{ time: 0, strength: 1 }], 0.06, 1) > 0)
+  assert.equal(Math.abs(deflection([{ time: 0, strength: 1 }], 0.4, 1)), 0)
 })
 
 test('zvuk udarca je kratak, čujan i stišava se', () => {
@@ -130,4 +131,40 @@ test('svih šest mogućih izbora indeksa za tri polja daju različite rasporede'
     }
   }
   assert.equal(orders.size, 6)
+})
+
+test('šest sekundi za novu sesiju, raniji izbor trajanja ostaje sačuvan', () => {
+  assert.equal(defaultDuration, 6)
+  for (const seconds of [1, 3, 5, 6, 8, 10]) {
+    const data = { agreed: true, rows: [], recent: [], copies: 1, seconds }
+    assert.equal(sessionFrom(JSON.stringify(data)).seconds, seconds)
+  }
+})
+
+test('točak usporava do tačnog polja i poslednji udar slabi', () => {
+  for (const index of [0, 1, 5]) {
+    const end = stopAngle(0, index, 6, defaultDuration, 0)
+    const remaining = t => end - angleAt(0, end, 1 - t / defaultDuration)
+    assert.ok(remaining(0.5) > 3 && remaining(0.5) < 5)
+    assert.ok(remaining(0.1) > 0.1 && remaining(0.1) < 0.15)
+    const contacts = impacts(0, end, defaultDuration)
+    assert.ok(contacts.at(-1).strength < contacts.at(-2).strength)
+    assert.ok(contacts.at(-1).strength > 0)
+    assert.equal(fieldAt(end, 6), index)
+  }
+})
+
+test('izostali kadrovi ne menjaju smer ni cilj', () => {
+  for (const duration of durations) {
+    const end = stopAngle(0, 0, 6, duration, 0)
+    let progress = 0
+    for (let frame = 0; frame <= duration * 60 + 5; frame++) {
+      if (frame > 5 && frame < 25) continue
+      const next = advance(0, end, progress, frame / (duration * 60))
+      const delta = angleAt(0, end, next) - angleAt(0, end, progress)
+      assert.ok(delta >= 0 && delta <= 90)
+      progress = next
+    }
+    assert.equal(progress, 1)
+  }
 })

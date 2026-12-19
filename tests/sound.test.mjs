@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 test('zvuk počinje tek pri prvom okretanju, a utišavanje važi do ponovnog uključivanja', async t => {
   let contexts = 0
   const starts = []
-  const gain = { value: 0 }
+  const gains = []
 
   globalThis.AudioContext = class {
     constructor() {
@@ -15,7 +15,11 @@ test('zvuk počinje tek pri prvom okretanju, a utišavanje važi do ponovnog ukl
     }
     async resume() { this.state = 'running' }
     createBuffer() { return { copyToChannel() {} } }
-    createGain() { return { gain, connect() {} } }
+    createGain() {
+      const gain = { value: 0 }
+      gains.push(gain)
+      return { gain, connect() {} }
+    }
     createBufferSource() {
       return { connect() {}, start(time) { starts.push(time) } }
     }
@@ -27,26 +31,33 @@ test('zvuk počinje tek pri prvom okretanju, a utišavanje važi do ponovnog ukl
   await startSound()
   assert.equal(contexts, 1)
   assert.deepEqual(starts, [])
-  playImpacts([0.05], 0)
-  assert.deepEqual(starts, [0.05])
-  assert.ok(gain.value > 0)
+  playImpacts([{ time: 0.03, strength: 1 }], 0)
+  assert.deepEqual(starts, [0.03])
+  assert.ok(gains[0].value > 0)
 
   assert.equal(await toggleSound(), false)
-  assert.equal(gain.value, 0)
+  assert.equal(gains[0].value, 0)
   await startSound()
-  playImpacts([0.04, 0.13], 0)
-  assert.deepEqual(starts, [0.05])
+  const contacts = [{ time: 0.04, strength: 1 }, { time: 0.13, strength: 0.5 }]
+  playImpacts(contacts, 0)
+  assert.deepEqual(starts, [0.03])
 
   assert.equal(await toggleSound(), true)
-  playImpacts([0.04, 0.13], 0.1)
+  playImpacts(contacts, 0.1)
   assert.equal(starts.length, 2)
-  assert.ok(gain.value > 0)
+  assert.deepEqual(gains.slice(1).map(gain => gain.value), [1, 0.5])
+  assert.ok(gains[0].value > 0)
   assert.equal(contexts, 1)
+
+  await startSound()
+  const late = [{ time: 0.01, strength: 1 }, { time: 0.03, strength: 1 }]
+  playImpacts(late, 0.031)
+  assert.deepEqual(starts.slice(2), [0])
 })
 
 test('utišavanje pre prve vrtnje ne pokreće zvuk', async () => {
   const { toggleSound, startSound, playImpacts } = await import('../public/sound.js?muted')
   assert.equal(await toggleSound(), false)
   await startSound()
-  playImpacts([0.01], 0)
+  playImpacts([{ time: 0.01, strength: 1 }], 0)
 })

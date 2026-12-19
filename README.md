@@ -22,7 +22,7 @@ Zvuk je podrazumevano uključen i čuje se tek pri okretanju točka. Isključi g
 - Svaki popunjeni red ima jednaku šansu. Namerno ponovljeni redovi daju imenu više šansi.
   Ponavljanja množe sva polja jednako i automatski mešaju raspored.
 - Izbor koristi Web Crypto sa odbacivanjem viška uzoraka. Točak usporava do tačke unutar izabranog polja.
-  Podrazumevano traje pet sekundi. Uz sistemsko smanjeno kretanje rezultat je odmah vidljiv.
+  Podrazumevano traje šest sekundi. Uz sistemsko smanjeno kretanje rezultat je odmah vidljiv.
 - Dodir na × uz rezultat ili na označenom redu briše sve istoimene redove i njihova polja, bez obzira na veličinu slova.
 - Pamćenje u pregledaču je opciono. Detalji su u [obaveštenju o privatnosti](public/privacy.html).
 

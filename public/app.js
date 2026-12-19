@@ -1,6 +1,6 @@
-import { durations, repetitions, segments, stopAngle, angleAt, randomIndex,
+import { defaultDuration, durations, repetitions, segments, stopAngle, randomIndex,
   removeName, sessionFrom, maxLength, maxRows } from './wheel.js'
-import { impacts, deflection } from './mechanics.js'
+import { advance, angleAt, impacts, deflection } from './mechanics.js'
 import { toggleSound, startSound, playImpacts } from './sound.js'
 import { draw, color } from './disc.js'
 
@@ -34,7 +34,7 @@ let settleTimer
 
 for (const n of durations) seconds.add(new Option(n + ' s', n))
 for (const n of repetitions) copies.add(new Option(n + '×', n))
-seconds.value = '5'
+seconds.value = defaultDuration
 copies.value = '1'
 remember.checked = false
 
@@ -395,12 +395,10 @@ function spin() {
   const contacts = impacts(angle, end, duration)
   if (!reduced) startSound().catch(audioBlocked)
   const start = angle
-  // At peak velocity, even a stalled frame must advance less than a half turn.
-  const maxStep = 90 / (2 * (end - start))
   let progress = 0
   function frame() {
     const elapsedFraction = (performance.now() - startTime) / (duration * 1000)
-    progress = reduced ? 1 : Math.min(1, elapsedFraction, progress + maxStep)
+    progress = reduced ? 1 : advance(start, end, progress, elapsedFraction)
     angle = angleAt(start, end, progress)
     disc.style.transform = 'rotate(' + angle + 'deg)'
     if (!reduced) {

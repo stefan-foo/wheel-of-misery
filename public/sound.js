@@ -5,6 +5,7 @@ let buffer
 let output
 let enabled = true
 let next = 0
+let lastHit = -Infinity
 
 async function prepareAudio() {
   if (!audio) {
@@ -28,6 +29,7 @@ export async function toggleSound() {
 
 export async function startSound() {
   next = 0
+  lastHit = -Infinity
   if (!enabled) return
   try {
     await prepareAudio()
@@ -38,13 +40,22 @@ export async function startSound() {
 }
 
 // Schedule just ahead of the animation. Ignore missed hits after a background pause.
-export function playImpacts(times, elapsed) {
-  while (next < times.length && times[next] <= elapsed + 0.075) {
-    const delay = times[next++] - elapsed
+export function playImpacts(contacts, elapsed) {
+  while (next < contacts.length && contacts[next].time <= elapsed + 0.04) {
+    const { time, strength } = contacts[next++]
+    const delay = time - elapsed
     if (!enabled || audio?.state !== 'running' || delay < -0.025) continue
+    const when = audio.currentTime + Math.max(0, delay)
+    // Even the fastest spin spaces pegs by 14 ms or more. When the audio
+    // clock stalls, skip piled-up strikes instead of summing them at full volume.
+    if (when - lastHit < 0.008) continue
+    lastHit = when
     const source = audio.createBufferSource()
     source.buffer = buffer
-    source.connect(output)
-    source.start(audio.currentTime + Math.max(0, delay))
+    const volume = audio.createGain()
+    volume.gain.value = strength
+    volume.connect(output)
+    source.connect(volume)
+    source.start(when)
   }
 }
