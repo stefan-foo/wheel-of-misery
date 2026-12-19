@@ -26,7 +26,7 @@ test('zvuk počinje tek pri prvom okretanju, a utišavanje važi do ponovnog ukl
   }
   t.after(() => { delete globalThis.AudioContext })
 
-  const { startSound, playImpacts, toggleSound } = await import('../public/sound.js')
+  const { startSound, playImpacts, toggleSound } = await import('../public/assets/sound.js')
   assert.equal(contexts, 0)
   await startSound()
   assert.equal(contexts, 1)
@@ -64,7 +64,7 @@ test('zvuk počinje tek pri prvom okretanju, a utišavanje važi do ponovnog ukl
 })
 
 test('utišavanje pre prve vrtnje ne pokreće zvuk', async () => {
-  const { toggleSound, startSound, playImpacts } = await import('../public/sound.js?muted')
+  const { toggleSound, startSound, playImpacts } = await import('../public/assets/sound.js?muted')
   assert.equal(await toggleSound(), false)
   await startSound()
   playImpacts([{ time: 0.01, strength: 1 }], 0)

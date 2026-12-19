@@ -14,7 +14,8 @@ editing. Backspace on an empty row returns to the end of the previous one.
 
 Tap the wheel to spin. Tap again for another draw, or use × on the result to
 remove all matching entries and their segments. Matching ignores case and
-surrounding spaces. **Undo** restores the removed rows and their segments.
+surrounding spaces. The popup at the bottom shows the removed option. Select
+**Undo** to restore the rows and their segments.
 The wheel supports up to 200 rows of 120 characters each.
 
 - **Copies** repeats the whole list in order. At 2×, A, B, C becomes A, B, C, A, B, C.
@@ -74,7 +75,9 @@ build command `exit 0` and output directory `public`. No environment variables,
 functions or database are required. Keep Web Analytics disabled.
 
 [Response headers](public/_headers) restrict scripts and other resources to
-the site itself. On a different domain, update canonical and sharing URLs,
+the site itself. Browsers revalidate the scripts and stylesheet on each visit
+so the controls and layout match the current HTML. On a different domain,
+update canonical and sharing URLs,
 [robots.txt](public/robots.txt), the [sitemap](public/sitemap.xml) and the
 privacy notice. Review [hosting and privacy considerations](PRIVACY.md)
 before publishing. Verify HTTPS, headers, a complete spin and deletion of

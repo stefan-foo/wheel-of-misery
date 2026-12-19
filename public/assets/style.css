@@ -187,7 +187,9 @@ footer { text-align: center; margin: 28px 0 0; font-size: .84rem; color: var(--q
   font-size: .94rem;
   font-weight: 500;
 }
-#undo { padding: 0 14px; color: #ffda68; outline-offset: -3px; outline-color: #ffda68 }
+#removed { display: flex; align-items: baseline; min-width: 0; gap: .3em }
+#removed-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 700 }
+#undo { flex: none; padding: 0 14px; color: #ffda68; outline-offset: -3px; outline-color: #ffda68 }
 #undo:hover { background: #ffffff14 }
 #storage-status, #warning { color: #9d2915 }
 #warning:not(:empty) { margin-top: 10px }

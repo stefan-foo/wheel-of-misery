@@ -523,6 +523,7 @@ function dismissUndo() {
   clearTimeout(undoTimer)
   removal = undefined
   snackbar.hidden = true
+  byId('removed-name').textContent = ''
   window.visualViewport?.removeEventListener('resize', positionUndo)
   window.visualViewport?.removeEventListener('scroll', positionUndo)
 }
@@ -544,12 +545,14 @@ function removeChoice(button) {
   const keyboard = button.matches(':focus-visible')
   // Keep surviving row objects so edits to them also survive Undo.
   const before = options()
-  const remaining = removeName(before, selected.text.trim())
+  const name = selected.text.trim()
+  const remaining = removeName(before, name)
   removal = { before, remaining, order, angle, shuffled }
   values = remaining.slice()
   if (values.length < 2) values.push(makeOption(''))
   showRows()
   save()
+  byId('removed-name').textContent = name
   snackbar.hidden = false
   positionUndo()
   window.visualViewport?.addEventListener('resize', positionUndo)

@@ -16,12 +16,12 @@
   <meta property="og:image:alt" content="Wheel of Misery with six colorful choices on a spinning wheel">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="mark.svg">
-  <link rel="stylesheet" href="style.css">
-  <link rel="modulepreload" href="wheel.js">
-  <link rel="modulepreload" href="disc.js">
-  <link rel="modulepreload" href="mechanics.js">
-  <link rel="modulepreload" href="sound.js">
-  <script type="module" src="app.js"></script>
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="modulepreload" href="assets/wheel.js">
+  <link rel="modulepreload" href="assets/disc.js">
+  <link rel="modulepreload" href="assets/mechanics.js">
+  <link rel="modulepreload" href="assets/sound.js">
+  <script type="module" src="assets/app.js"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -112,7 +112,7 @@
   </main>
   <footer><a href="privacy.html" target="_blank" rel="noopener">Privacy and data</a></footer>
   <div id="snackbar" hidden>
-    <span id="removed">Person removed</span>
+    <span id="removed"><bdi id="removed-name"></bdi> removed</span>
     <button id="undo" aria-describedby="removed">Undo</button>
   </div>
   <dialog id="preferences" aria-labelledby="preferences-title">

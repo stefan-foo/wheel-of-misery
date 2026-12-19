@@ -1,7 +1,7 @@
-import { advance, angleAt, pegCount, impacts, deflection, strike } from '../public/mechanics.js'
+import { advance, angleAt, pegCount, impacts, deflection, strike } from '../public/assets/mechanics.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { defaultDuration, durations, repetitions, fieldAt, stopAngle, segments, removeName, randomIndex, validSession, sessionFrom } from '../public/wheel.js'
+import { defaultDuration, durations, repetitions, fieldAt, stopAngle, segments, removeName, randomIndex, validSession, sessionFrom } from '../public/assets/wheel.js'
 
 test('izbor odbacuje višak pre deljenja sa ostatkom', t => {
   const samples = [4294967295, 4]

@@ -4,5 +4,8 @@
   X-Content-Type-Options: nosniff
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 
+/assets/*
+  Cache-Control: no-cache
+
 https://:project.pages.dev/*
   X-Robots-Tag: noindex
