@@ -13,6 +13,10 @@ to spin. Pressing Enter adds a row, and pasting several lines
 replaces the current row with one option per line. Use Done or Escape to finish
 editing. Backspace on an empty row returns to the end of the previous one.
 
+Use the lines icon beside **Options** to switch to a single text box. Each
+nonempty line is one option. The list icon brings back individual rows.
+Both views edit the same wheel.
+
 Tap inside the wheel or press Space for a timed spin. Space leaves typing,
 dialogs and focused controls alone. To spin by hand, drag around the rim in
 either direction and release while moving. A faster flick spins longer, up to
@@ -54,7 +58,7 @@ and previous draws have no effect on the choice. Consecutive results can match.
 
 Saving is off by default. Choose **Allow** on the first visit or turn on
 **Remember on this device** in Settings to keep the current options,
-copies, spin duration and appearance in `localStorage` without an expiration date. Turn it
+editor view, copies, spin duration and appearance in `localStorage` without an expiration date. Turn it
 off to delete the saved record. **No thanks** leaves storage untouched, so the
 prompt returns on the next visit. History holds up to five draws in memory and
 starts empty on every reload. Undo also stays in memory. The wheel removes previously saved results when

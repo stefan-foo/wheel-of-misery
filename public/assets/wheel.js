@@ -42,6 +42,33 @@ export function fieldAt(angle, count) {
 export const maxRows = 200
 export const maxLength = 120
 
+export function optionLines(text) {
+  if (text.length > maxRows * (maxLength + 2)) return null
+  const lines = text.split(/\r\n?|\n/).filter(line => line.trim())
+  if (lines.length > maxRows || lines.some(line => line.length > maxLength)) return null
+  return lines
+}
+
+// Keep unchanged rows and their colors when inserting or deleting whole lines.
+// Editing an existing row in place also preserves edits made during Undo.
+export function editLines(rows, lines, create) {
+  if (!lines.length) return [create('')]
+  if (rows.length === lines.length) {
+    rows.forEach((row, i) => { row.text = lines[i] })
+    return rows
+  }
+  let start = 0
+  let tail = 0
+  const common = Math.min(rows.length, lines.length)
+  while (start < common && rows[start].text === lines[start]) start++
+  while (tail < common - start && rows.at(-tail - 1).text === lines.at(-tail - 1)) tail++
+  return [
+    ...rows.slice(0, start),
+    ...lines.slice(start, lines.length - tail).map(create),
+    ...rows.slice(rows.length - tail)
+  ]
+}
+
 export function removeName(rows, name) {
   const key = value => value.trim().normalize().toLowerCase()
   return rows.filter(row => key(row.text) !== key(name))
@@ -53,6 +80,7 @@ export function validSession(data) {
   const isText = value => typeof value === 'string' && Boolean(value.trim()) && value.length <= maxLength
   return data?.agreed === true && Array.isArray(data.rows) && data.rows.length <= maxRows && data.rows.every(isText)
     && durations.includes(data.seconds) && repetitions.includes(data.copies)
+    && (data.editor === undefined || data.editor === 'text')
     && (data.appearance === undefined || data.appearance === 'light' || data.appearance === 'dark')
 }
 
@@ -64,5 +92,6 @@ export function sessionFrom(raw) {
   const { agreed, rows, seconds, copies } = session
   const data = { agreed, rows, seconds, copies }
   if (session.appearance !== undefined) data.appearance = session.appearance
+  if (session.editor !== undefined) data.editor = session.editor
   return data
 }

@@ -1,5 +1,5 @@
 import { defaultDuration, durations, repetitions, segments, landingArc, stopAngle, randomIndex,
-  removeName, storageKey, sessionFrom, maxLength, maxRows } from './wheel.js'
+  removeName, optionLines, editLines, storageKey, sessionFrom, maxLength, maxRows } from './wheel.js'
 import { bindWheel } from './gestures.js'
 import { advance, angleAt, impacts, deflection, handSpin, pegCount, impactStrength } from './mechanics.js'
 import { toggleSound, startSound, playImpact, playImpacts } from './sound.js'
@@ -8,6 +8,8 @@ import { draw, color } from './disc.js'
 
 const byId = id => document.getElementById(id)
 const rows = byId('rows')
+const editorMode = byId('editor-mode')
+const textField = byId('text-editor').content.firstElementChild.cloneNode(true)
 const disc = byId('disc')
 const go = byId('go')
 const copies = byId('copies')
@@ -31,6 +33,7 @@ const preferences = byId('preferences')
 const consent = byId('consent')
 const snackbar = byId('snackbar')
 const undo = byId('undo')
+let textMode = false
 let nextColor = 0
 let values = [makeOption('')]
 let recent = []
@@ -69,6 +72,7 @@ function restore() {
 
     nextColor = 0
     values = (data.rows.length ? data.rows : ['']).map(makeOption)
+    textMode = data.editor === 'text'
     appearance.value = data.appearance ?? 'system'
     setAppearance(appearance.value)
     seconds.value = data.seconds
@@ -97,7 +101,8 @@ function save() {
   try {
     localStorage.setItem(storageKey, JSON.stringify({
       agreed: true, rows: options().map(row => row.text.trim()), seconds: Number(seconds.value), copies: Number(copies.value),
-      appearance: appearance.value === 'system' ? undefined : appearance.value
+      appearance: appearance.value === 'system' ? undefined : appearance.value,
+      editor: textMode ? 'text' : undefined
     }))
     purge.hidden = true
     warning.textContent = ''
@@ -164,6 +169,7 @@ function controls() {
   shuffle.classList.toggle('shuffled', shuffled)
   byId('clear').disabled = busy || !size
   byId('add').disabled = copies.disabled = seconds.disabled = byId('history').disabled = busy
+  editorMode.disabled = busy
   rows.inert = busy
   byId('settings').disabled = busy
   go.title = size === 0 ? 'Enter the first option' : 'Spin the wheel'
@@ -180,6 +186,14 @@ function update() {
   if (order.length !== entries.length * Number(copies.value)) {
     order = segments(entries.length, Number(copies.value), shuffled)
   }
+  if (!textMode) refreshRows()
+  angle = 0
+  rotate(0)
+  draw(disc, entries, order)
+  controls()
+}
+
+function refreshRows() {
   for (const [i, row] of Array.from(rows.children).entries()) {
     const name = values[i].text.trim()
     row.querySelector('textarea').setAttribute('aria-label', 'Option ' + (i + 1))
@@ -187,10 +201,6 @@ function update() {
     row.querySelector('button').hidden = !name && values.length === 1
     row.querySelector('button').setAttribute('aria-label', 'Remove ' + (name || 'row ' + (i + 1)))
   }
-  angle = 0
-  rotate(0)
-  draw(disc, entries, order)
-  controls()
 }
 
 function insertEmpty(i) {
@@ -210,7 +220,7 @@ function insertEmpty(i) {
 function stopEditing() {
   done.hidden = true
   if (document.activeElement.closest('#rows, #done')) document.activeElement.blur()
-  if (values.length > 1 && values.some(row => !row.text.trim())) {
+  if (!textMode && values.length > 1 && values.some(row => !row.text.trim())) {
     values = options()
     if (!values.length) values.push(makeOption(''))
     showRows()
@@ -286,16 +296,12 @@ function makeRow(value) {
     const text = event.clipboardData?.getData('text')
     if (!text || !/[\r\n]/.test(text)) return
     event.preventDefault()
-    if (text.length > maxRows * (maxLength + 2)) {
-      limit.textContent = 'Paste up to 200 rows of 120 characters each.'
-      return
-    }
-    const lines = text.split(/[\r\n]+/).map(line => line.trim()).filter(Boolean)
-    if (!lines.length) return
-    if (values.length - 1 + lines.length > maxRows || lines.some(line => line.length > maxLength)) {
+    const lines = optionLines(text)?.map(line => line.trim())
+    if (!lines || values.length - 1 + lines.length > maxRows) {
       limit.textContent = 'List unchanged. Use up to 200 rows of 120 characters each.'
       return
     }
+    if (!lines.length) return
     if (!options().length) nextColor = 0
     values.splice(i, 1, ...lines.map(makeOption))
     showRows(i + lines.length - 1)
@@ -318,13 +324,70 @@ function makeRow(value) {
   return row
 }
 
-function showRows(focusIndex) {
+let previousText = ''
+let previousStart = 0
+let previousEnd = 0
+textField.onbeforeinput = () => {
+  previousStart = textField.selectionStart
+  previousEnd = textField.selectionEnd
+}
+textField.oninput = () => {
+  // A multiline edit can dispatch more input events after a rejected change.
+  if (textField.value === previousText) return
+  const lines = optionLines(textField.value)
+  if (!lines) {
+    textField.value = previousText
+    textField.setSelectionRange(previousStart, previousEnd)
+    limit.textContent = 'List unchanged. Use up to 200 lines of 120 characters each.'
+    return
+  }
+  previousText = textField.value
   limit.textContent = ''
+  const current = options()
+  if (!current.length) nextColor = 0
+  values = editLines(current, lines, makeOption)
+  update()
+  save()
+}
+textField.onkeydown = event => {
+  if (!event.isComposing && event.key === 'Escape') stopEditing()
+}
+
+function renderEditor() {
+  limit.textContent = ''
+  byId('add').hidden = textMode
+  editorMode.title = textMode ? 'Switch to individual rows' : 'Switch to text editor'
+  editorMode.setAttribute('aria-label', editorMode.title)
+  editorMode.querySelector('use').setAttribute('href', textMode ? '#list-rows' : '#text-lines')
+  if (textMode) {
+    previousText = options().map(row => row.text).join('\n')
+    textField.value = previousText
+    rows.replaceChildren(textField)
+  } else {
+    rows.replaceChildren(...values.map(makeRow))
+  }
+}
+
+function showRows(focusIndex) {
   const scroll = rows.scrollTop
-  rows.replaceChildren(...values.map(makeRow))
+  renderEditor()
   update()
   rows.scrollTop = scroll
-  if (focusIndex !== undefined) rows.children[focusIndex].querySelector('textarea').focus()
+  if (focusIndex !== undefined) {
+    const input = textMode ? textField : rows.children[focusIndex].querySelector('textarea')
+    input.focus()
+  }
+}
+
+editorMode.onclick = () => {
+  stopEditing()
+  textMode = !textMode
+  renderEditor()
+  if (!textMode) {
+    refreshRows()
+    if (selected) highlightRow(selected)
+  }
+  save()
 }
 
 byId('add').onclick = () => {
@@ -444,18 +507,22 @@ function clearSelection() {
   byId('announcement').textContent = ''
 }
 
+function highlightRow(entry) {
+  const row = rows.children[values.indexOf(entry)]
+  row.style.setProperty('--choice', entry.color)
+  row.classList.add('selected')
+}
+
 function finish(entry) {
   selected = entry
   const name = entry.text.trim()
   recent = [name, ...recent].slice(0, 5)
   spinning = false
   controls()
-  const row = rows.children[values.indexOf(entry)]
-  row.style.setProperty('--choice', entry.color)
+  if (!textMode) highlightRow(entry)
   selection.style.setProperty('--choice', entry.color)
   chosen.textContent = name
   byId('announcement').textContent = 'Selected · ' + name
-  row.classList.add('selected')
   const long = name.length > 10
   selection.classList.toggle('long', long)
   selection.hidden = false

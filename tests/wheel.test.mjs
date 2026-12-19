@@ -1,7 +1,39 @@
 import { advance, angleAt, pegCount, impacts, deflection, strike } from '../public/assets/mechanics.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { defaultDuration, durations, repetitions, fieldAt, stopAngle, segments, removeName, randomIndex, validSession, sessionFrom } from '../public/assets/wheel.js'
+import { defaultDuration, durations, repetitions, fieldAt, stopAngle, segments, removeName, optionLines, editLines, randomIndex, validSession, sessionFrom } from '../public/assets/wheel.js'
+
+test('svaka neprazna linija je zasebna opcija, uključujući ponovljene', () => {
+  assert.deepEqual(optionLines('A\r\n \t\r\nB\n\nA\rC\n'), ['A', 'B', 'A', 'C'])
+  assert.deepEqual(optionLines('\n\t  '), [])
+  assert.equal(optionLines('X'.repeat(121)), null)
+  assert.equal(optionLines('A\n'.repeat(201)), null)
+  assert.equal(optionLines(('a'.repeat(120) + '\r\n').repeat(200)).length, 200)
+})
+
+test('izmena redova čuva identitet ostalih opcija za boje i poništavanje brisanja', () => {
+  const create = text => ({ text })
+  const [a, b] = ['A', 'B'].map(create)
+  const expanded = editLines([a, b], ['A', 'A', 'B'], create)
+  assert.equal(expanded[0], a)
+  assert.notEqual(expanded[1], a)
+  assert.equal(expanded[2], b)
+  const reduced = editLines(expanded, ['B'], create)
+  assert.equal(reduced[0], b)
+  assert.equal(editLines(reduced, ['Bee'], create)[0], b)
+  assert.equal(b.text, 'Bee')
+  assert.deepEqual(editLines(reduced, [], create), [{ text: '' }])
+})
+
+test('sačuvani prikaz podržava stare liste i tekstualni unos bez istorije', () => {
+  const rows = { agreed: true, rows: ['A', 'A'], seconds: 8, copies: 2 }
+  const text = { ...rows, editor: 'text', appearance: 'dark' }
+  for (const data of [rows, text, { ...text, rows: [] }]) {
+    assert.deepEqual(sessionFrom(JSON.stringify({ ...data, recent: ['A'] })), data)
+  }
+  assert.equal(validSession({ ...text, agreed: false }), false)
+  assert.equal(validSession({ ...text, editor: 1 }), false)
+})
 
 test('izbor odbacuje višak pre deljenja sa ostatkom', t => {
   const samples = [4294967295, 4]

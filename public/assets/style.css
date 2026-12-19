@@ -164,6 +164,7 @@ canvas { width: 100%; inset: 0; will-change: transform; border-radius: 50% }
 #remove:focus-visible { outline-offset: -5px }
 .row.selected { background: color-mix(in srgb, var(--choice) 55%, white); border-radius: 8px; border-color: transparent; padding-left: 8px }
 .row.selected textarea { font-weight: 750 }
+.row.selected + .row, #rows:has(.row.selected:last-child) + .bottom { border-top-color: transparent }
 .wheel:not(.ready) { visibility: hidden }
 .wheel:disabled { opacity: 1 }
 .wheel.incomplete .hub path { opacity: .7 }
@@ -202,6 +203,23 @@ h2 { font-size: 1.5rem; letter-spacing: -.035em; font-weight: 750 }
   scrollbar-width: thin;
   scroll-padding-block: 3px;
 }
+#option-lines {
+  display: block;
+  width: 100%;
+  margin-block: 5px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  padding: 10px 14px;
+  background: var(--sheet);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  font-weight: 550;
+  resize: vertical;
+  min-height: 88px;
+  max-height: min(45svh, 300px);
+  scrollbar-width: thin;
+}
+#rows:has(#option-lines) + .bottom { justify-content: flex-end; border-top: 0 }
 .row { min-height: 47px; gap: 14px; border-top: 1px solid var(--line) }
 .row i { width: 15px; height: 15px; border: 1.4px solid var(--quiet); border-radius: 50%; flex: none }
 .row textarea { min-width: 0; flex: 1; height: 43px; line-height: 43px; resize: none; overflow: hidden; font-size: 1.0625rem; font-weight: 550 }
@@ -302,6 +320,8 @@ dialog .close[aria-label] { position: absolute; right: 8px; top: 15px; width: 44
   .bottom { padding-top: 6px }
 }
 @media (max-width: 380px) {
+  .sheet:has(#done:not([hidden])) #count { display: none }
+  .tools button { width: 40px }
   .copies { font-size: .81rem; gap: 5px }
   #add { font-size: .85rem; gap: 4px }
   select { padding-left: 7px; padding-right: 24px }
