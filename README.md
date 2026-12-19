@@ -1,55 +1,75 @@
 # Wheel of Misery
 
-Statički točak za izvlačenje imena i drugih opcija. Sve funkcije su na početnoj stranici.
-Engleski interfejs, bez paketa, instalacije ili koraka za izgradnju.
+A free, fast, mobile-friendly random wheel for names or any other options.
+Spins take six seconds by default, with sound on. Your list and results stay in
+your browser. Saving them between visits is optional and off by default.
 
-## Lokalno
+![A wheel with six lunch options](public/preview.png)
 
-Iz korena projekta pokreni `python -m http.server 8000 --bind 127.0.0.1 --directory public`
-i otvori [lokalni pregled](http://127.0.0.1:8000/). Koristi HTTP zbog JavaScript modula.
-Za testove sa Node.js 24 pokreni `node --test`.
+## Spin the wheel
 
-## Izvlačenje
+Start with two or more options. Enter adds a row, and pasting several lines
+replaces the current row with one option per line. Use Done or Escape to finish
+editing. Backspace on an empty row returns to the end of the previous one.
 
-Dodirni bilo koji deo točka. Za novo izvlačenje dodirni ga ponovo. Trajanje je u podešavanjima.
-Zvuk je podrazumevano uključen i čuje se tek pri okretanju točka. Isključi ga preko zvučnika u zaglavlju.
+Tap the wheel to spin. Tap again for another draw, or use × on the result to
+remove all matching entries and their segments. Matching ignores case and
+surrounding spaces. The wheel supports up to 200 rows of 120 characters each.
 
-- Prva poseta počinje praznim poljem. Unesi bar dve opcije ili nalepi više redova u jedno polje.
-  Lepljenje zamenjuje izabrani red. Sačuvana prazna lista ostaje prazna pri ponovnoj poseti.
-- Pritisni Enter za sledeći red, a Done ili Escape za izlaz iz uređivanja.
-  Backspace iz praznog reda prelazi na kraj prethodne opcije. Prazni redovi ne učestvuju.
-  Lista prima do 200 redova sa najviše 120 znakova po opciji. Kada su polja preuska za natpise, izabrani tekst se i dalje prikazuje na sredini.
-- Svaki popunjeni red ima jednaku šansu. Namerno ponovljeni redovi daju imenu više šansi.
-  Ponavljanja množe sva polja jednako i automatski mešaju raspored.
-- Izbor koristi Web Crypto sa odbacivanjem viška uzoraka. Točak usporava do tačke unutar izabranog polja.
-  Podrazumevano traje šest sekundi. Uz sistemsko smanjeno kretanje rezultat je odmah vidljiv.
-- Dodir na × uz rezultat ili na označenom redu briše sve istoimene redove i njihova polja, bez obzira na veličinu slova.
-- Pamćenje u pregledaču je opciono. Detalji su u [obaveštenju o privatnosti](public/privacy.html).
+- **Copies** repeats every row equally and shuffles the segments. To give one
+  option more chances, enter it on multiple rows.
+- **Settings** changes spin duration and controls saving. With reduced motion
+  enabled, the result appears immediately without clicks.
+- **Sound** toggles the mechanical clicks for this visit. The app synthesizes
+  them locally when a peg hits the pointer.
 
-### Kako se bira polje
+## How the draw works
 
-Za N polja prihvata se tačno najveći umnožak N koji staje u 2³² mogućih vrednosti
-iz [crypto.getRandomValues](https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues).
-Uzorak iz preostalog raspona se odbacuje i uzorkovanje se ponavlja. Svaki ostatak pri
-deljenju sa N zato ima jednak broj prihvaćenih vrednosti. Isti postupak bira indekse
-pri mešanju po algoritmu Fisher–Yates. Ishod je izabran pre animacije. Prethodni
-rezultat, trajanje i broj isporučenih kadrova ne menjaju izbor. Isti ishod može se ponoviti.
+Each segment has the same chance. The browser draws a 32-bit number with
+[`crypto.getRandomValues`](https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues).
+For *n* segments, it rejects the incomplete group at the top of the range
+before taking the remainder modulo *n*. That gives each index the same number
+of possible inputs. The Fisher–Yates shuffle uses the same sampling method.
 
-## Cloudflare
+The app chooses the segment before animation begins. Frame rate, spin duration
+and previous draws have no effect on the choice. Consecutive results can match.
 
-Objavi samo sadržaj direktorijuma `public`. Za [Cloudflare Pages](https://developers.cloudflare.com/pages/framework-guides/deploy-anything/)
-izaberi granu `main`, bez okvira, komandu `exit 0` i izlazni direktorijum `public`.
-Pravila za statičke odgovore su u [public/_headers](public/_headers).
-Nema funkcija, baze, promenljivih okruženja ni ugrađenog domena.
+## Privacy
 
-Pre objave proveri konfiguraciju hostinga, evidenciju zahteva, bezbednosne kolačiće i eventualno
-ubacivanje skripti. Ostavi analitiku isključenom. Uskladi obaveštenje sa stvarnom obradom,
-uključujući identitet i kontakt rukovaoca, svrhe, pravne osnove, primaoce i prenose,
-rokove čuvanja i način ostvarivanja prava gde je primenljivo.
-Proveri [smernice Poverenika](https://poverenik.rs/zastita-podataka/obaveze-rukovaoca/).
-Pregledaj HTTP zaglavlja i probaj izvlačenje i brisanje na konačnom domenu.
-Vidi [provere privatnosti](PRIVACY.md).
+The app has no accounts, tracking cookies, analytics or backend. **Remember on
+this device** stores the list, copies, duration and last five results in
+`localStorage`. Turning it off deletes the saved record. Hosting still involves
+network requests. See the [privacy notice](public/privacy.html) for details.
 
-## Licenca
+## Run locally
+
+Use an HTTP server so the browser can load the JavaScript modules. From the
+repository root, run the following command and open [localhost](http://127.0.0.1:8000/).
+
+```sh
+python -m http.server 8000 --bind 127.0.0.1 --directory public
+```
+
+Run the tests with Node.js 24. No package installation or build step is needed.
+
+```sh
+node --test
+```
+
+## Deploy with Cloudflare Pages
+
+Connect the repository through [Pages Git integration](https://developers.cloudflare.com/pages/configuration/git-integration/github-integration/).
+Use `main` for automatic production deployments, framework preset **None**,
+build command `exit 0` and output directory `public`. No environment variables,
+functions or database are required. Keep Web Analytics disabled.
+
+[Response headers](public/_headers) restrict scripts and other resources to
+the site itself. On a different domain, update canonical and sharing URLs,
+[robots.txt](public/robots.txt), the [sitemap](public/sitemap.xml) and the
+privacy notice. Review [hosting and privacy considerations](PRIVACY.md)
+before publishing. Verify HTTPS, headers, a complete spin and deletion of
+saved data on the deployed site.
+
+## License
 
 [MIT](LICENSE)
