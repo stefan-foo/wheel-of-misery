@@ -11,7 +11,7 @@ export function randomIndex(count) {
   return sample[0] % count
 }
 
-export function segments(size, copies, mix = copies > 1) {
+export function segments(size, copies, mix = false) {
   const result = Array.from({ length: size * copies }, (_, i) => i % size)
   if (mix) {
     for (let i = result.length - 1; i > 0; i--) {

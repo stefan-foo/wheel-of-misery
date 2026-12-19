@@ -1,7 +1,7 @@
 import { advance, angleAt, pegCount, impacts, deflection, strike } from '../public/mechanics.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { defaultDuration, durations, fieldAt, stopAngle, segments, removeName, randomIndex, validSession, sessionFrom } from '../public/wheel.js'
+import { defaultDuration, durations, repetitions, fieldAt, stopAngle, segments, removeName, randomIndex, validSession, sessionFrom } from '../public/wheel.js'
 
 test('izbor odbacuje višak pre deljenja sa ostatkom', t => {
   const samples = [4294967295, 4]
@@ -11,14 +11,24 @@ test('izbor odbacuje višak pre deljenja sa ostatkom', t => {
   assert.throws(() => randomIndex(0), RangeError)
 })
 
-test('svaki red ima tačno zadati broj polja', () => {
-  for (const size of [0, 1, 2, 6, 77]) {
-    for (const copies of [1, 2, 5, 10]) {
-      const order = segments(size, copies)
-      assert.equal(order.length, size * copies)
-      for (let i = 0; i < size; i++) assert.equal(order.filter(x => x === i).length, copies)
+test('kopije ponavljaju celu listu redom bez nasumičnog izbora', t => {
+  t.mock.method(crypto, 'getRandomValues', () => assert.fail('Neočekivano mešanje'))
+  assert.deepEqual(segments(3, 2), [0, 1, 2, 0, 1, 2])
+  for (const size of [0, 1, 2, 6, 77, 200]) {
+    const list = Array.from({ length: size }, (_, i) => i)
+    for (const copies of repetitions) {
+      assert.deepEqual(segments(size, copies), Array(copies).fill(list).flat())
     }
   }
+})
+
+test('izričito mešanje obuhvata sva polja ponovljene liste', t => {
+  const samples = [1, 2, 0, 2, 0]
+  t.mock.method(crypto, 'getRandomValues', buffer => { buffer[0] = samples.shift() })
+  const order = segments(3, 2, true)
+  assert.deepEqual(order, [2, 0, 1, 0, 2, 1])
+  assert.equal(samples.length, 0)
+  assert.deepEqual(segments(3, 2), [0, 1, 2, 0, 1, 2])
 })
 
 test('pokazivač ostaje iznad izabranog polja i pri uzastopnim izvlačenjima', () => {

@@ -86,7 +86,13 @@
           <h2 id="editor-title">Options <span id="count"></span></h2>
           <div class="tools">
             <button id="done" hidden>Done</button>
-            <button id="shuffle" aria-label="Shuffle segments" title="Shuffle segments"><svg><use href="#mix"/></svg></button>
+            <div id="order-tools">
+              <button id="shuffle" aria-label="Shuffle segments" title="Shuffle segments"
+                aria-expanded="false" aria-controls="reset-order" aria-keyshortcuts="ArrowDown Shift+F10">
+                <svg><use href="#mix"/></svg>
+              </button>
+              <button id="reset-order" hidden>Reset order</button>
+            </div>
             <button id="clear" aria-label="Clear all options" title="Clear all options"><svg><use href="#trash"/></svg></button>
           </div>
         </div>

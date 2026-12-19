@@ -9,6 +9,9 @@ const rows = byId('rows')
 const disc = byId('disc')
 const go = byId('go')
 const copies = byId('copies')
+const shuffle = byId('shuffle')
+const resetOrder = byId('reset-order')
+const orderTools = byId('order-tools')
 const seconds = byId('seconds')
 const remember = byId('remember')
 const warning = byId('warning')
@@ -30,6 +33,7 @@ let values = [makeOption('')]
 let recent = []
 let angle = 0
 let order = []
+let shuffled = false
 let spinning = false
 let selected
 let settleTimer
@@ -141,7 +145,8 @@ function controls() {
   const size = options().length
   go.classList.toggle('incomplete', size < 2)
   go.disabled = spinning || size < 2
-  byId('shuffle').disabled = spinning || size < 2
+  shuffle.disabled = spinning || size < 2
+  shuffle.classList.toggle('shuffled', shuffled)
   byId('clear').disabled = spinning || !size
   byId('add').disabled = copies.disabled = seconds.disabled = byId('history').disabled = spinning
   rows.inert = spinning
@@ -150,13 +155,14 @@ function controls() {
   byId('count').textContent = '(' + size + ')'
 }
 
-function update(mix = false) {
+function update() {
   clearSelection()
   const entries = options()
-  if (removal && (mix || removal.remaining.length !== entries.length ||
+  if (removal && (removal.remaining.length !== entries.length ||
     entries.some((entry, i) => entry !== removal.remaining[i]))) dismissUndo()
-  if (mix || order.length !== entries.length * Number(copies.value)) {
-    order = segments(entries.length, Number(copies.value), mix || Number(copies.value) > 1)
+  if (!entries.length) shuffled = false
+  if (order.length !== entries.length * Number(copies.value)) {
+    order = segments(entries.length, Number(copies.value), shuffled)
   }
   for (const [i, row] of Array.from(rows.children).entries()) {
     const name = values[i].text.trim()
@@ -318,7 +324,90 @@ byId('erase').onclick = () => {
   showRows(0)
   save()
 }
-byId('shuffle').onclick = () => update(true)
+function setOrderMode(mix) {
+  dismissUndo()
+  hideReset()
+  shuffled = mix
+  order = []
+  update()
+  byId('announcement').textContent = mix ? 'Segments shuffled' : 'Order reset'
+}
+
+let press
+let suppressClick = false
+
+function endPress() {
+  clearTimeout(press?.timer)
+  press = undefined
+}
+
+function hideReset() {
+  if (!press && resetOrder.hidden) return
+  if (press) suppressClick = true
+  endPress()
+  resetOrder.hidden = true
+  shuffle.setAttribute('aria-expanded', 'false')
+}
+
+function revealReset() {
+  endPress()
+  suppressClick = true
+  resetOrder.hidden = false
+  shuffle.setAttribute('aria-expanded', 'true')
+}
+
+shuffle.onpointerdown = event => {
+  if (shuffle.disabled || !event.isPrimary || event.button !== 0) return
+  hideReset()
+  suppressClick = false
+  shuffle.setPointerCapture(event.pointerId)
+  press = {
+    id: event.pointerId, x: event.clientX, y: event.clientY,
+    timer: setTimeout(revealReset, 500)
+  }
+}
+shuffle.onpointermove = event => {
+  if (press?.id !== event.pointerId) return
+  if (Math.hypot(event.clientX - press.x, event.clientY - press.y) > 12) hideReset()
+}
+shuffle.onpointerup = event => {
+  if (press?.id === event.pointerId) endPress()
+}
+shuffle.onpointercancel = hideReset
+shuffle.onlostpointercapture = event => {
+  if (press?.id === event.pointerId) hideReset()
+}
+shuffle.oncontextmenu = event => {
+  event.preventDefault()
+  if (!shuffle.disabled && event.pointerType !== 'touch') revealReset()
+}
+shuffle.onclick = event => {
+  if (suppressClick && event.detail > 0) return
+  setOrderMode(true)
+}
+shuffle.onkeydown = event => {
+  if (event.key === 'ArrowDown' || event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) {
+    event.preventDefault()
+    revealReset()
+    resetOrder.focus()
+  }
+}
+resetOrder.onclick = () => {
+  setOrderMode(false)
+  shuffle.focus({ preventScroll: true })
+}
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || (resetOrder.hidden && !press)) return
+  hideReset()
+  shuffle.focus({ preventScroll: true })
+})
+function dismissOutside(event) {
+  if (!orderTools.contains(event.target)) hideReset()
+}
+document.addEventListener('pointerdown', dismissOutside)
+document.addEventListener('focusin', dismissOutside)
+window.addEventListener('blur', hideReset)
+
 copies.onchange = () => {
   dismissUndo()
   update()
@@ -456,7 +545,7 @@ function removeChoice(button) {
   // Keep surviving row objects so edits to them also survive Undo.
   const before = options()
   const remaining = removeName(before, selected.text.trim())
-  removal = { before, remaining, order, angle }
+  removal = { before, remaining, order, angle, shuffled }
   values = remaining.slice()
   if (values.length < 2) values.push(makeOption(''))
   showRows()
@@ -477,6 +566,7 @@ undo.onclick = () => {
   dismissUndo()
   values = previous.before
   order = previous.order
+  shuffled = previous.shuffled
   showRows()
   angle = previous.angle
   disc.style.transform = 'rotate(' + angle + 'deg)'

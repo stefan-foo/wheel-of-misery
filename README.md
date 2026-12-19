@@ -17,8 +17,12 @@ remove all matching entries and their segments. Matching ignores case and
 surrounding spaces. **Undo** restores the removed rows and their segments.
 The wheel supports up to 200 rows of 120 characters each.
 
-- **Copies** repeats every row equally and shuffles the segments. To give one
-  option more chances, enter it on multiple rows.
+- **Copies** repeats the whole list in order. At 2×, A, B, C becomes A, B, C, A, B, C.
+  Enter one option on multiple rows to give it more chances.
+- **Shuffle** randomizes the segments without changing your list. Spins keep
+  the layout. Changing Copies while shuffled shuffles the new segments too.
+  Hold Shuffle or press ↓ while it has focus, then choose **Reset order**
+  to repeat the list in order again. Reloading also starts in list order.
 - **Settings** changes the six-second spin duration and controls saving. With reduced motion
   enabled, the result appears immediately without clicks.
 - **Sound** is on by default. Mute it for this visit with the speaker icon.

@@ -46,6 +46,21 @@ header img { display: block; width: clamp(178px, 54vw, 243px); height: auto }
 nav button, .tools button, .close[aria-label] { width: 44px; border-radius: 50% }
 nav svg { width: 23px; height: 23px }
 nav { gap: 6px }
+#order-tools { position: relative }
+#shuffle { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none }
+#shuffle.shuffled, #shuffle[aria-expanded="true"] { background: #ffda68 }
+#reset-order {
+  position: absolute;
+  z-index: 3;
+  right: 0;
+  top: calc(100% + 4px);
+  width: max-content;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--sheet);
+  box-shadow: 0 4px 16px #1819201c;
+}
 #done { width: auto; color: #214ab6; padding-inline: 8px; border-radius: 8px }
 main {
   display: grid;
