@@ -46,14 +46,15 @@ export function playImpacts(contacts, elapsed) {
     const delay = time - elapsed
     if (!enabled || audio?.state !== 'running' || delay < -0.025) continue
     const when = audio.currentTime + Math.max(0, delay)
-    // Even the fastest spin spaces pegs by 14 ms or more. When the audio
-    // clock stalls, skip piled-up strikes instead of summing them at full volume.
-    if (when - lastHit < 0.008) continue
+    // Keep distinct launch hits, but skip collisions after a clock stall.
+    const spacing = when - lastHit
+    if (spacing < 0.004) continue
     lastHit = when
     const source = audio.createBufferSource()
     source.buffer = buffer
     const volume = audio.createGain()
-    volume.gain.value = strength
+    // Soften the rapid opening clicks while their tails overlap.
+    volume.gain.value = strength * Math.min(1, spacing / 0.012)
     volume.connect(output)
     source.connect(volume)
     source.start(when)

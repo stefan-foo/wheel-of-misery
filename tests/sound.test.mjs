@@ -50,9 +50,17 @@ test('zvuk počinje tek pri prvom okretanju, a utišavanje važi do ponovnog ukl
   assert.equal(contexts, 1)
 
   await startSound()
+  starts.length = 0
+  const rapid = [0.005, 0.01, 0.015, 0.03].map(time => ({ time, strength: 1 }))
+  playImpacts(rapid, 0)
+  assert.deepEqual(starts, rapid.map(hit => hit.time))
+  assert.ok(gains.at(-2).value > 0 && gains.at(-2).value < gains.at(-1).value)
+
+  await startSound()
+  starts.length = 0
   const late = [{ time: 0.01, strength: 1 }, { time: 0.03, strength: 1 }]
   playImpacts(late, 0.031)
-  assert.deepEqual(starts.slice(2), [0])
+  assert.deepEqual(starts, [0])
 })
 
 test('utišavanje pre prve vrtnje ne pokreće zvuk', async () => {

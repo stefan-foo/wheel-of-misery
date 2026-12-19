@@ -23,8 +23,9 @@ The wheel supports up to 200 rows of 120 characters each.
   the layout. Changing Copies while shuffled shuffles the new segments too.
   Hold Shuffle or press ↓ while it has focus, then choose **Reset order**
   to repeat the list in order again. Reloading also starts in list order.
-- **Settings** changes the six-second spin duration and controls saving. With reduced motion
-  enabled, the result appears immediately without clicks.
+- **Settings** controls saving and spin duration. The default spin lasts eight
+  seconds, with a quick start and a gradual stop. With reduced motion enabled,
+  the result appears immediately without clicks.
 - **Sound** is on by default. Mute it for this visit with the speaker icon.
   The app generates each click when a peg hits the pointer.
 

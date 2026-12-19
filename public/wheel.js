@@ -1,5 +1,5 @@
-export const defaultDuration = 6
-export const durations = [1, 3, 5, defaultDuration, 8, 10]
+export const defaultDuration = 8
+export const durations = [1, 3, 5, 6, defaultDuration, 10]
 export const repetitions = [1, 2, 3, 4, 5, 10]
 
 export function randomIndex(count) {
@@ -26,7 +26,9 @@ export function segments(size, copies, mix = false) {
 export function stopAngle(start, index, count, seconds, offset) {
   const target = -(index + 0.5 + offset) * 360 / count
   const travel = ((target - start) % 360 + 360) % 360
-  return start + seconds * 360 + travel
+  // Eleven full turns at eight seconds, plus the arc to the chosen field.
+  const turns = Math.round(seconds * 11 / 8)
+  return start + turns * 360 + travel
 }
 
 export function fieldAt(angle, count) {

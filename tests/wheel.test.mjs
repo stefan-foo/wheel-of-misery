@@ -166,11 +166,23 @@ test('svih šest mogućih izbora indeksa za tri polja daju različite rasporede'
   assert.equal(orders.size, 6)
 })
 
-test('šest sekundi za novu sesiju, raniji izbor trajanja ostaje sačuvan', () => {
-  assert.equal(defaultDuration, 6)
+test('osam sekundi za novu sesiju, raniji izbor trajanja ostaje sačuvan', () => {
+  assert.equal(defaultDuration, 8)
   for (const seconds of [1, 3, 5, 6, 8, 10]) {
     const data = { agreed: true, rows: [], copies: 1, seconds }
     assert.equal(sessionFrom(JSON.stringify(data)).seconds, seconds)
+  }
+})
+
+test('brz početak prelazi u dugo usporavanje bez promene izabranog polja', () => {
+  for (const index of [0, 4, 8]) {
+    const end = stopAngle(0, index, 9, defaultDuration, 0)
+    const turns = t => angleAt(0, end, t / defaultDuration) / 360
+    assert.ok(turns(0.5) > 4.6 && turns(0.5) < 5.4)
+    assert.ok(turns(1) > 7 && turns(1) < 8.5)
+    assert.ok(turns(2) / turns(8) > 0.87 && turns(2) / turns(8) < 0.92)
+    assert.ok(turns(8) >= 11 && turns(8) < 12)
+    assert.equal(fieldAt(end, 9), index)
   }
 })
 
@@ -178,12 +190,28 @@ test('točak usporava do tačnog polja i poslednji udar slabi', () => {
   for (const index of [0, 1, 5]) {
     const end = stopAngle(0, index, 6, defaultDuration, 0)
     const remaining = t => end - angleAt(0, end, 1 - t / defaultDuration)
-    assert.ok(remaining(0.5) > 3 && remaining(0.5) < 5)
-    assert.ok(remaining(0.1) > 0.1 && remaining(0.1) < 0.15)
+    assert.ok(remaining(0.5) > 0.9 && remaining(0.5) < 1.1)
+    assert.ok(remaining(0.1) > 0.03 && remaining(0.1) < 0.05)
     const contacts = impacts(0, end, defaultDuration)
     assert.ok(contacts.at(-1).strength < contacts.at(-2).strength)
     assert.ok(contacts.at(-1).strength > 0)
     assert.equal(fieldAt(end, 6), index)
+  }
+})
+
+test('sporiji ekrani stižu do cilja na vreme uz ograničen pomak po kadru', () => {
+  for (const fps of [24, 30, 60, 120]) {
+    for (const seconds of durations) {
+      const end = stopAngle(0, 0, 2000, seconds, 0)
+      let progress = 0
+      for (let frame = 1; frame <= fps * seconds; frame++) {
+        const next = advance(0, end, progress, frame / (fps * seconds))
+        const delta = angleAt(0, end, next) - angleAt(0, end, progress)
+        assert.ok(delta > 0 && delta <= 90)
+        progress = next
+      }
+      assert.equal(progress, 1)
+    }
   }
 })
 

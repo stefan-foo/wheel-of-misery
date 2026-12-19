@@ -1,26 +1,33 @@
 // A fixed ring lets the pawl keep working even with hundreds of fields.
 export const pegCount = 12
 
-// Blend constant friction with stronger braking at high speed. A small
-// quadratic term keeps the final approach visible until just before rest.
-const friction = 0.18
-const drag = 1 - friction
+// Most travel happens in a fast exponential launch. A small quadratic
+// component keeps the last turn moving visibly, with zero speed at rest.
+const coast = 0.06
+const decay = 7.5
+
+function launch(progress) {
+  return (1 - coast) * Math.exp(-decay * progress)
+}
 
 export function angleAt(start, end, progress) {
   if (progress >= 1) return end
   if (progress <= 0) return start
   const left = 1 - progress
-  return end - (end - start) * left * left * (friction + drag * left)
+  return end - (end - start) * left * left * (coast + launch(progress))
 }
 
+// Derivative of angleAt in degrees per unit of progress.
 function speedAt(start, end, progress) {
   const left = 1 - progress
-  return (end - start) * left * (2 * friction + 3 * drag * left)
+  return (end - start) * left * (2 * coast + (2 + decay * left) * launch(progress))
 }
 
-// Bound travel on stalled frames using the maximum speed along the curve.
+// Limit stalled frames to a quarter turn. Using the current speed lets
+// slower displays catch up with elapsed time as the wheel decelerates.
 export function advance(start, end, progress, elapsedFraction) {
-  return Math.min(1, elapsedFraction, progress + 90 / speedAt(start, end, 0))
+  if (progress >= 1) return 1
+  return Math.min(1, elapsedFraction, progress + 90 / speedAt(start, end, progress))
 }
 
 // Solve for each crossing on the same curve the renderer uses. Both the
