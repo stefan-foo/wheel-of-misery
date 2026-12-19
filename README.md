@@ -14,7 +14,8 @@ editing. Backspace on an empty row returns to the end of the previous one.
 
 Tap the wheel to spin. Tap again for another draw, or use × on the result to
 remove all matching entries and their segments. Matching ignores case and
-surrounding spaces. The wheel supports up to 200 rows of 120 characters each.
+surrounding spaces. **Undo** restores the removed rows and their segments.
+The wheel supports up to 200 rows of 120 characters each.
 
 - **Copies** repeats every row equally and shuffles the segments. To give one
   option more chances, enter it on multiple rows.
@@ -36,9 +37,13 @@ and previous draws have no effect on the choice. Consecutive results can match.
 
 ## Privacy
 
-The app has no accounts, tracking cookies, analytics or backend. Saving is off by default. **Remember on
-this device** stores the list, copies, duration and last five results in
-`localStorage`. Turning it off deletes the saved record. Hosting still involves
+Saving is off by default. **Remember on this device** keeps the current options,
+copies and spin duration in `localStorage` without an expiration date. Turn it
+off to delete the saved record. History holds up to five draws in memory and
+starts empty on every reload. Undo also stays in memory. The wheel removes previously saved results when
+it loads a valid older record and storage is writable.
+
+The app has no accounts, tracking cookies, analytics or backend. Hosting still involves
 network requests. See the [privacy notice](public/privacy.html) for details.
 
 ## Run locally

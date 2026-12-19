@@ -19,14 +19,17 @@
     <p>The wheel runs in your browser. The app does not send options or results to a server.
     It uses no cookies, ads or analytics. No account is required.</p>
     <h2>What stays on this device?</h2>
-    <p>Saving is off by default. Without it, the list and history stay in the open page.
-    You can spin and edit the list without saving anything for later.</p>
+    <p>Saving is off by default. History shows up to five recent results in the open page.
+    The wheel never writes new results to browser storage. Reloading or closing the page
+    clears history, even when saving is on.</p>
     <p>Checking <strong>Remember on this device</strong> in Settings allows the app to keep
-    that choice, nonempty options, the number of copies, spin duration and the last five results
-    in your browser’s local storage (<code>localStorage</code>). This restores your session
+    that choice, nonempty options, the number of copies and the spin duration
+    in your browser’s local storage (<code>localStorage</code>). This restores your list and settings
     when you return to the same site in the same browser profile. Sound is on by default. Your mute setting is not saved.</p>
     <p>On opening the wheel, the app checks for its own record, <code>wheel-of-misery:v1</code>.
     This record has no automatic expiry. It stays until you or your browser clear it.
+    When the app finds a valid record from an older version, it removes the stored results
+    without displaying them. If the browser blocks this update, old data may remain.
     Anyone using the same browser profile may see the saved list. On a shared device,
     leave saving off. Use nicknames and avoid sensitive information.</p>
     <h2>How can I delete my data?</h2>
@@ -42,13 +45,8 @@
     See <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare’s privacy policy</a>
     for details about processing and retention, and its
     <a href="https://developers.cloudflare.com/fundamentals/reference/policies-compliances/cloudflare-cookies/">guide to security cookies</a>.</p>
-    <h2>Why is saving optional?</h2>
-    <p><a href="https://www.parlament.gov.rs/upload/archive/files/lat/pdf/zakoni/13_saziv/302-23%20lat..pdf#page=107">Article 160, paragraphs 4 and 5 of Serbia’s Electronic Communications Act</a>
-    covers storing and accessing information on a device, including through local storage.
-    It generally requires information about the purpose, consent and an opportunity to refuse.
-    It provides an exception for technical storage or access solely for communication
-    or a service expressly requested by the user. Here, saving for later visits is a separate choice.</p>
-    <p>Information about an identifiable person may be personal data. Read about access,
+    <h2>Your privacy rights</h2>
+    <p>Read about access,
     correction, deletion and complaints on the website of the
     <a href="https://poverenik.rs/zastita-podataka/kako-da-ostvarite-svoja-prava/?script=lat">Serbian Commissioner for Information of Public Importance and Personal Data Protection</a>.</p>
     <h2>Project questions</h2>

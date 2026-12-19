@@ -50,14 +50,24 @@ test('uklanja sve kopije imena, čuva druga imena', () => {
   assert.deepEqual(removeName(rows, 'Živa'), [rows[1], rows[3]])
 })
 
+test('poništavanje čuva raspored i izmene preostalih redova', () => {
+  const before = ['A', 'B', 'a', 'C'].map(text => ({ text }))
+  const remaining = removeName(before, 'A')
+  assert.equal(remaining.length, 2)
+  assert.equal(remaining[0], before[1])
+  assert.equal(remaining[1], before[3])
+  remaining[0].text = 'Edited'
+  assert.deepEqual(before.map(row => row.text), ['A', 'Edited', 'a', 'C'])
+})
+
 test('pamćenje zahteva pristanak i celovite podatke', () => {
-  const data = { agreed: true, rows: [], recent: ['Mila'], seconds: 5, copies: 5 }
+  const data = { agreed: true, rows: [], seconds: 5, copies: 5 }
   assert.ok(validSession(data))
   assert.ok(!validSession(null))
   assert.ok(!validSession({}))
   for (const bad of [
     { agreed: false }, { rows: [null] }, { copies: 0 }, { seconds: '5' },
-    { rows: Array(201).fill('A') }, { rows: ['X'.repeat(121)] }, { recent: Array(6).fill('A') }
+    { rows: Array(201).fill('A') }, { rows: ['X'.repeat(121)] }, { rows: [' '] }
   ]) {
     assert.ok(!validSession({ ...data, ...bad }))
   }
@@ -95,11 +105,24 @@ test('zvuk udarca je kratak, čujan i stišava se', () => {
 test('prva poseta nema stanje, prazna i popunjena lista se učitavaju bez primera', () => {
   assert.equal(sessionFrom(null), null)
   for (const rows of [[], ['Pica', 'Supa']]) {
-    const data = { agreed: true, rows, recent: ['Supa'], seconds: 3, copies: 5 }
+    const data = { agreed: true, rows, seconds: 3, copies: 5 }
     assert.deepEqual(sessionFrom(JSON.stringify(data)), data)
   }
   assert.throws(() => sessionFrom('null'))
   assert.throws(() => sessionFrom('{'))
+})
+
+test('stari ishodi se odbacuju bez promene liste, kopija ili trajanja', () => {
+  for (const rows of [[], ['A', 'B', 'A']]) {
+    const settings = { agreed: true, rows, seconds: 8, copies: 5 }
+    for (const recent of [[], ['Old result'], null, 'invalid', Array(6).fill('A')]) {
+      const legacy = JSON.stringify({ ...settings, recent })
+      const restored = sessionFrom(legacy)
+      assert.deepEqual(restored, settings)
+      assert.equal(JSON.stringify(restored), JSON.stringify(settings))
+    }
+  }
+  assert.throws(() => sessionFrom('{"agreed":false,"rows":[],"recent":[],"copies":1,"seconds":6}'))
 })
 
 test('prihvaćeni raspon ima cele grupe, uključujući poslednju, bez pristrasnosti', t => {
@@ -136,7 +159,7 @@ test('svih šest mogućih izbora indeksa za tri polja daju različite rasporede'
 test('šest sekundi za novu sesiju, raniji izbor trajanja ostaje sačuvan', () => {
   assert.equal(defaultDuration, 6)
   for (const seconds of [1, 3, 5, 6, 8, 10]) {
-    const data = { agreed: true, rows: [], recent: [], copies: 1, seconds }
+    const data = { agreed: true, rows: [], copies: 1, seconds }
     assert.equal(sessionFrom(JSON.stringify(data)).seconds, seconds)
   }
 })

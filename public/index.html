@@ -105,6 +105,10 @@
     </section>
   </main>
   <footer><a href="privacy.html" target="_blank" rel="noopener">Privacy and data</a></footer>
+  <div id="snackbar" hidden>
+    <span id="removed">Person removed</span>
+    <button id="undo" aria-describedby="removed">Undo</button>
+  </div>
   <dialog id="preferences" aria-labelledby="preferences-title">
     <button class="close" aria-label="Close"><svg><use href="#x"/></svg></button>
     <h2 id="preferences-title">Settings</h2>
@@ -114,19 +118,19 @@
     <label class="remember"><input type="checkbox" id="remember" autocomplete="off" aria-describedby="info">
         <span>Remember on this device</span>
       </label>
-    <p id="info">Save your options, settings and last five results for next time. Turn this off to delete the saved data. <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></p>
+    <p id="info">Save options, copies and spin duration only. Turn off to delete saved data. <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></p>
     <p id="storage-status" role="status"></p>
   </dialog>
   <dialog id="records" aria-labelledby="records-title">
     <button class="close" aria-label="Close"><svg><use href="#x"/></svg></button>
-    <h2 id="records-title">History</h2>
+    <h2 id="records-title">History · This session</h2>
     <p id="empty">No spins yet.</p>
     <ol id="recent"></ol>
     <button id="forget">Clear history</button>
   </dialog>
   <dialog id="confirm" aria-labelledby="question">
     <h2 id="question">Clear all options?</h2>
-    <p>Your spin history will stay intact.</p>
+    <p>History stays until you reload or clear it.</p>
     <button class="close">Cancel</button>
     <button id="erase" class="primary">Clear all</button>
   </dialog>

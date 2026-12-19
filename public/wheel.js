@@ -44,7 +44,6 @@ export function removeName(rows, name) {
 export function validSession(data) {
   const isText = value => typeof value === 'string' && Boolean(value.trim()) && value.length <= maxLength
   return data?.agreed === true && Array.isArray(data.rows) && data.rows.length <= maxRows && data.rows.every(isText)
-    && Array.isArray(data.recent) && data.recent.length <= 5 && data.recent.every(isText)
     && durations.includes(data.seconds) && repetitions.includes(data.copies)
 }
 
@@ -52,5 +51,7 @@ export function sessionFrom(raw) {
   if (raw === null) return null
   const session = JSON.parse(raw)
   if (!validSession(session)) throw new TypeError('Invalid saved session')
-  return session
+  // Only these fields survive a reload, including for older records with draw history.
+  const { agreed, rows, seconds, copies } = session
+  return { agreed, rows, seconds, copies }
 }

@@ -153,6 +153,27 @@ textarea::placeholder { color: var(--quiet); font-weight: 400 }
 #preferences .line { border-bottom: 1px solid var(--line); padding-block: 18px; margin-bottom: 8px }
 #info, #warning { font-size: .87rem; color: var(--quiet); line-height: 1.5 }
 footer { text-align: center; margin: 28px 0 0; font-size: .84rem; color: var(--quiet) }
+#snackbar {
+  position: fixed;
+  z-index: 2;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px) + var(--keyboard, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: min(344px, 100% - 24px);
+  padding: 4px 6px 4px 18px;
+  border-radius: 14px;
+  background: var(--ink);
+  color: white;
+  box-shadow: 0 4px 18px #18192030;
+  font-size: .94rem;
+  font-weight: 500;
+}
+#undo { padding: 0 14px; color: #ffda68; outline-offset: -3px; outline-color: #ffda68 }
+#undo:hover { background: #ffffff14 }
 #storage-status, #warning { color: #9d2915 }
 #warning:not(:empty) { margin-top: 10px }
 dialog {

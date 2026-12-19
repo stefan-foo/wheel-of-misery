@@ -23,6 +23,8 @@ const purge = byId('purge')
 const limit = byId('limit')
 const done = byId('done')
 const preferences = byId('preferences')
+const snackbar = byId('snackbar')
+const undo = byId('undo')
 let nextColor = 0
 let values = [makeOption('')]
 let recent = []
@@ -31,6 +33,8 @@ let order = []
 let spinning = false
 let selected
 let settleTimer
+let removal
+let undoTimer
 
 for (const n of durations) seconds.add(new Option(n + ' s', n))
 for (const n of repetitions) copies.add(new Option(n + '×', n))
@@ -48,15 +52,16 @@ function options() {
 
 function restore() {
   try {
-    const data = sessionFrom(localStorage.getItem(storageKey))
+    const raw = localStorage.getItem(storageKey)
+    const data = sessionFrom(raw)
     if (data === null) return
     remember.checked = true
 
     nextColor = 0
     values = (data.rows.length ? data.rows : ['']).map(makeOption)
-    recent = data.recent
     seconds.value = data.seconds
     copies.value = data.copies
+    if (raw !== JSON.stringify(data)) save()
   } catch {
     purge.hidden = false
     warning.textContent = 'Saved data is unavailable. You can still spin without saving.'
@@ -79,14 +84,14 @@ function save() {
   if (!remember.checked) return
   try {
     localStorage.setItem(storageKey, JSON.stringify({
-      agreed: true, rows: options().map(row => row.text.trim()), recent, seconds: Number(seconds.value), copies: Number(copies.value)
+      agreed: true, rows: options().map(row => row.text.trim()), seconds: Number(seconds.value), copies: Number(copies.value)
     }))
     purge.hidden = true
     warning.textContent = ''
   } catch {
     remember.checked = false
     purge.hidden = false
-    warning.textContent = 'Could not save changes. You can delete any previously saved data below.'
+    warning.textContent = 'Could not save changes. Older data may remain on this device.'
   }
 }
 
@@ -148,6 +153,8 @@ function controls() {
 function update(mix = false) {
   clearSelection()
   const entries = options()
+  if (removal && (mix || removal.remaining.length !== entries.length ||
+    entries.some((entry, i) => entry !== removal.remaining[i]))) dismissUndo()
   if (mix || order.length !== entries.length * Number(copies.value)) {
     order = segments(entries.length, Number(copies.value), mix || Number(copies.value) > 1)
   }
@@ -272,9 +279,9 @@ function makeRow(value) {
     showRows(i + lines.length - 1)
     save()
   }
-  row.querySelector('button').onclick = () => {
+  row.querySelector('button').onclick = event => {
     if (selected === value) {
-      removeChoice()
+      removeChoice(event.currentTarget)
       return
     }
 
@@ -303,6 +310,7 @@ byId('add').onclick = () => {
 }
 byId('clear').onclick = () => byId('confirm').showModal()
 byId('erase').onclick = () => {
+  dismissUndo()
   byId('confirm').close()
   nextColor = 0
   values = [makeOption('')]
@@ -312,6 +320,7 @@ byId('erase').onclick = () => {
 }
 byId('shuffle').onclick = () => update(true)
 copies.onchange = () => {
+  dismissUndo()
   update()
   save()
 }
@@ -358,7 +367,6 @@ function finish(entry) {
   selected = entry
   const name = entry.text.trim()
   recent = [name, ...recent].slice(0, 5)
-  save()
   spinning = false
   controls()
   const row = rows.children[values.indexOf(entry)]
@@ -380,6 +388,7 @@ function finish(entry) {
 
 function spin() {
   if (spinning || options().length < 2) return
+  dismissUndo()
   stopEditing()
   clearSelection()
   const startTime = performance.now()
@@ -413,21 +422,69 @@ function spin() {
 }
 
 go.onclick = spin
-byId('remove').onclick = removeChoice
-function removeChoice() {
-  if (!selected) return
+byId('remove').onclick = event => removeChoice(event.currentTarget)
 
-  values = removeName(values, selected.text.trim())
-  if (options().length < 2) {
-    values = options()
-    values.push(makeOption(''))
-    showRows(values.length - 1)
-  } else {
-    showRows()
-    go.focus({ preventScroll: true })
-  }
-  save()
+function positionUndo() {
+  const view = window.visualViewport
+  const inset = view ? Math.max(0, innerHeight - view.height - view.offsetTop) : 0
+  snackbar.style.setProperty('--keyboard', inset + 'px')
 }
+
+function dismissUndo() {
+  clearTimeout(undoTimer)
+  removal = undefined
+  snackbar.hidden = true
+  window.visualViewport?.removeEventListener('resize', positionUndo)
+  window.visualViewport?.removeEventListener('scroll', positionUndo)
+}
+
+function scheduleDismissal() {
+  clearTimeout(undoTimer)
+  if (removal && document.activeElement !== undo) undoTimer = setTimeout(dismissUndo, 10000)
+}
+
+undo.onfocus = () => clearTimeout(undoTimer)
+undo.onblur = scheduleDismissal
+snackbar.onpointerenter = event => {
+  if (event.pointerType === 'mouse') clearTimeout(undoTimer)
+}
+snackbar.onpointerleave = scheduleDismissal
+
+function removeChoice(button) {
+  if (!selected) return
+  const keyboard = button.matches(':focus-visible')
+  // Keep surviving row objects so edits to them also survive Undo.
+  const before = options()
+  const remaining = removeName(before, selected.text.trim())
+  removal = { before, remaining, order, angle }
+  values = remaining.slice()
+  if (values.length < 2) values.push(makeOption(''))
+  showRows()
+  save()
+  snackbar.hidden = false
+  positionUndo()
+  window.visualViewport?.addEventListener('resize', positionUndo)
+  window.visualViewport?.addEventListener('scroll', positionUndo)
+  byId('announcement').textContent = byId('removed').textContent
+  if (keyboard) undo.focus({ preventScroll: true })
+  scheduleDismissal()
+}
+
+undo.onclick = () => {
+  if (!removal) return
+  const keyboard = undo.matches(':focus-visible')
+  const previous = removal
+  dismissUndo()
+  values = previous.before
+  order = previous.order
+  showRows()
+  angle = previous.angle
+  disc.style.transform = 'rotate(' + angle + 'deg)'
+  save()
+  byId('announcement').textContent = 'Removal undone'
+  if (keyboard) go.focus({ preventScroll: true })
+}
+
 for (const button of document.querySelectorAll('.close')) {
   button.onclick = () => button.closest('dialog').close()
 }
@@ -443,7 +500,7 @@ byId('history').onclick = () => {
 }
 byId('forget').onclick = () => {
   recent = []
-  save()
+  byId('recent').replaceChildren()
   records.close()
 }
 restore()

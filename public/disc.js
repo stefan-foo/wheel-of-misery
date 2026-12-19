@@ -31,6 +31,7 @@ function label(ctx, text, size) {
 export function draw(canvas, entries, order) {
   const ctx = canvas.getContext('2d')
   ctx.setTransform(1.6, 0, 0, 1.6, 800, 800)
+  ctx.clearRect(-500, -500, 1000, 1000)
   circle(ctx, 500, ink)
   circle(ctx, 495, cream)
   circle(ctx, 462, ink)
