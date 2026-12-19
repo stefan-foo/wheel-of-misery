@@ -7,12 +7,12 @@ Engleski interfejs, bez paketa, instalacije ili koraka za izgradnju.
 
 Iz korena projekta pokreni `python -m http.server 8000 --bind 127.0.0.1 --directory public`
 i otvori [lokalni pregled](http://127.0.0.1:8000/). Koristi HTTP zbog JavaScript modula.
-Za testove sa Node.js 24 pokreni `node --test tests/wheel.test.mjs`.
+Za testove sa Node.js 24 pokreni `node --test`.
 
 ## Izvlačenje
 
 Dodirni bilo koji deo točka. Za novo izvlačenje dodirni ga ponovo. Trajanje je u podešavanjima.
-Zvuk je podrazumevano isključen. Uključi ga preko zvučnika u zaglavlju.
+Zvuk je podrazumevano uključen i čuje se tek pri okretanju točka. Isključi ga preko zvučnika u zaglavlju.
 
 - Prva poseta počinje praznim poljem. Unesi bar dve opcije ili nalepi više redova u jedno polje.
   Lepljenje zamenjuje izabrani red. Sačuvana prazna lista ostaje prazna pri ponovnoj poseti.

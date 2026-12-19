@@ -113,13 +113,22 @@ window.addEventListener('storage', event => {
   }
 })
 
+function showSoundState(audible) {
+  sound.setAttribute('aria-pressed', String(audible))
+  sound.title = audible ? 'Turn sound off' : 'Turn sound on'
+}
+
+function audioBlocked() {
+  showSoundState(false)
+  byId('status').textContent = 'Your browser blocked audio.'
+}
+
 sound.onclick = async () => {
   try {
-    const audible = await toggleSound()
-    sound.setAttribute('aria-pressed', String(audible))
-    sound.title = audible ? 'Turn sound off' : 'Turn sound on'
+    showSoundState(await toggleSound())
+    byId('status').textContent = ''
   } catch {
-    byId('status').textContent = 'Your browser blocked audio.'
+    audioBlocked()
   }
 }
 
@@ -384,7 +393,7 @@ function spin() {
   const end = stopAngle(angle, index, order.length, duration, offset)
   const reduced = motion.matches
   const contacts = impacts(angle, end, duration)
-  if (!reduced) startSound()
+  if (!reduced) startSound().catch(audioBlocked)
   const start = angle
   // At peak velocity, even a stalled frame must advance less than a half turn.
   const maxStep = 90 / (2 * (end - start))
