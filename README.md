@@ -2,7 +2,7 @@
 
 Spin a wheel to pick a name or choose between options at random.
 
-[Spin the wheel](https://wheel.byintent.dev/) · [Privacy and data](https://wheel.byintent.dev/privacy)
+[Spin the wheel](https://wheel.byintent.dev/) · [Privacy and data](https://wheel.byintent.dev/privacy) · [Contact](mailto:byintentdev@gmail.com)
 
 ![A wheel with six lunch options](public/preview.png)
 
