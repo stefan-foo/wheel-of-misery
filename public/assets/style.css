@@ -90,7 +90,8 @@ main {
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
-.wheel:enabled .rotor { touch-action: pinch-zoom; cursor: grab }
+.wheel:enabled .rotor { touch-action: pinch-zoom }
+.wheel:enabled:not(.incomplete) .rotor { cursor: grab }
 .wheel:enabled .hub { pointer-events: auto; touch-action: pan-y pinch-zoom }
 .wheel.turning, .wheel.turning * { cursor: grabbing }
 .wheel.turning + #selection { visibility: hidden }

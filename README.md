@@ -8,7 +8,8 @@ Spin a wheel to pick a name or choose between options at random.
 
 ## Spin the wheel
 
-Start with two or more options. Enter adds a row, and pasting several lines
+Tapping an empty wheel focuses the first option. Add two or more options
+to spin. Pressing Enter adds a row, and pasting several lines
 replaces the current row with one option per line. Use Done or Escape to finish
 editing. Backspace on an empty row returns to the end of the previous one.
 

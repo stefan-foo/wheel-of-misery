@@ -158,7 +158,7 @@ sound.onclick = async () => {
 function controls() {
   const size = options().length
   go.classList.toggle('incomplete', size < 2)
-  go.disabled = spinning || size < 2
+  go.disabled = spinning || size === 1
   const busy = spinning || Boolean(hand)
   shuffle.disabled = busy || size < 2
   shuffle.classList.toggle('shuffled', shuffled)
@@ -166,7 +166,8 @@ function controls() {
   byId('add').disabled = copies.disabled = seconds.disabled = byId('history').disabled = busy
   rows.inert = busy
   byId('settings').disabled = busy
-  go.setAttribute('aria-label', spinning ? 'Spinning' : 'Spin the wheel')
+  go.title = size === 0 ? 'Enter the first option' : 'Spin the wheel'
+  go.setAttribute('aria-label', spinning ? 'Spinning' : go.title)
   byId('count').textContent = '(' + size + ')'
 }
 
@@ -476,6 +477,7 @@ function stopReturn() {
 }
 
 function turn(rotation, time) {
+  if (!order.length) return
   if (!hand) {
     stopReturn()
     stopEditing()
@@ -512,6 +514,7 @@ function releaseHand() {
 }
 
 function cancelTurn() {
+  if (!hand) return
   const rotation = hand.rotation
   releaseHand()
   pawl.style.transform = ''
@@ -525,7 +528,11 @@ function cancelTurn() {
 }
 
 function spin(velocity) {
-  if (spinning || options().length < 2) return
+  if (go.disabled) return
+  if (!order.length) {
+    rows.querySelector('textarea').focus()
+    return
+  }
   stopReturn()
   dismissUndo()
   stopEditing()
@@ -578,6 +585,10 @@ function spin(velocity) {
 }
 
 bindWheel(go, { spin, turn, cancel: cancelTurn })
+// A touch tap can send a compatibility mousedown after pointerup focused the input.
+go.onmousedown = event => {
+  if (!order.length && event.button === 0) event.preventDefault()
+}
 document.addEventListener('click', event => {
   if (event.target.matches('body, header, main, .stage, .editor, .sheet, footer')) selection.hidden = true
 })
