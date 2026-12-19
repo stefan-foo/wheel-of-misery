@@ -4,6 +4,8 @@ A free, fast, mobile-friendly random wheel for names or any other options.
 Spins take six seconds by default, with sound on. Your list and results stay in
 your browser. Saving them between visits is optional and off by default.
 
+[Spin the wheel](https://wheel.byintent.dev/) · [Privacy and data](https://wheel.byintent.dev/privacy)
+
 ![A wheel with six lunch options](public/preview.png)
 
 ## Spin the wheel
