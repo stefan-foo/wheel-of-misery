@@ -1,6 +1,12 @@
 * { box-sizing: border-box }
 :root {
+  color-scheme: light;
   --ink: #181920;
+  --action: #214fb3;
+  --error: #9d2915;
+  --rim: #fff;
+  --edge: #a3a9b5;
+  --shadow: 0 6px 24px #171b3026;
   --paper: #fafbfc;
   --sheet: #fff;
   --line: #dfe2e7;
@@ -8,11 +14,11 @@
   color: var(--ink);
   background: var(--paper);
   font: 16px/1.4 "Segoe UI", system-ui, sans-serif;
-  scrollbar-color: #989084 transparent;
-  accent-color: var(--ink);
-  caret-color: #a93520;
+  scrollbar-color: var(--edge) transparent;
+  accent-color: var(--action);
+  caret-color: var(--action);
 }
-::selection { background: #ffda72; color: var(--ink) }
+::selection { background: #ffda72; color: #181920 }
 body, h1, h2, p { margin: 0 }
 body { padding: 0 5vw 36px }
 button, input, textarea, select { font: inherit; color: inherit; border: 0; background: none; padding: 0; margin: 0 }
@@ -27,7 +33,7 @@ button {
   border-radius: 10px;
 }
 button:disabled, select:disabled { cursor: default; opacity: .52 }
-:focus-visible { outline: 3px solid #245ec0; outline-offset: 2px }
+:focus-visible { outline: 3px solid var(--action); outline-offset: 2px }
 a { color: inherit; text-underline-offset: .17em }
 button svg, .select svg {
   width: 20px;
@@ -48,7 +54,7 @@ nav svg { width: 23px; height: 23px }
 nav { gap: 6px }
 #order-tools { position: relative }
 #shuffle { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none }
-#shuffle.shuffled, #shuffle[aria-expanded="true"] { background: #ffda68 }
+#shuffle.shuffled, #shuffle[aria-expanded="true"] { background: #ffda68; color: #2c3143 }
 #reset-order {
   position: absolute;
   z-index: 3;
@@ -59,9 +65,9 @@ nav { gap: 6px }
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--sheet);
-  box-shadow: 0 4px 16px #1819201c;
+  box-shadow: var(--shadow);
 }
-#done { width: auto; color: #214ab6; padding-inline: 8px; border-radius: 8px }
+#done { width: auto; color: var(--action); padding-inline: 8px; border-radius: 8px }
 main {
   display: grid;
   grid-template-columns: minmax(0, 1.46fr) minmax(350px, 1fr);
@@ -76,15 +82,23 @@ main {
   aspect-ratio: 1;
   margin: 0 auto;
   border-radius: 50%;
-  background: var(--sheet);
-  border: 2px solid var(--ink);
+  background: var(--rim);
+  border: 2px solid #181920;
   box-shadow: 0 8px 20px #25253612;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
 }
 canvas, .hub, .pointer { position: absolute; display: block }
 canvas { width: 100%; inset: 0; will-change: transform; border-radius: 50% }
-.hub { width: 19%; left: 40.5%; top: 40.5%; transition: scale .15s }
+.hub {
+  width: 19%;
+  height: 19%;
+  left: 40.5%;
+  top: 40.5%;
+  stroke: #231f20;
+  fill: #fff8e9;
+  transition: scale .15s;
+}
 .rotor { position: absolute; inset: 0; overflow: hidden; border-radius: 50% }
 .pointer { height: auto; width: 10%; left: 45%; top: -6.4%; overflow: visible; filter: drop-shadow(0 2px 1px #14142033) }
 #pawl { transform-origin: 34px 25px }
@@ -99,24 +113,36 @@ canvas { width: 100%; inset: 0; will-change: transform; border-radius: 50% }
   max-width: 96%;
   height: fit-content;
   max-height: 88%;
-  padding: 14px 44px;
-  background: var(--choice);
-  border: 2px solid var(--ink);
+  padding: 14px clamp(50px, 8vw, 60px);
+  background: color-mix(in srgb, var(--choice) 68%, white);
+  color: #25304c;
+  border: 2px solid #ffffffb3;
   border-radius: 18px;
-  box-shadow: 0 8px 24px #13132127;
+  box-shadow: 0 8px 24px #13132140;
   overflow-wrap: anywhere;
   pointer-events: none;
 }
 #chosen { display: block; font-size: clamp(2.4rem, 9vw, 5rem); line-height: 1.15; font-weight: 800; letter-spacing: -.035em }
 #selection.long #chosen { font-size: clamp(1rem, 4vw, 1.65rem); max-height: 40svh; overflow: auto; pointer-events: auto }
-#remove { position: absolute; top: 0; right: 0; width: 44px; pointer-events: auto }
-#selection.docked { inset: auto 0 4%; padding: 10px 44px; border-radius: 12px }
+#remove {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  right: 1px;
+  width: 44px;
+  color: #48536f;
+  pointer-events: auto;
+}
+#remove svg { width: 28px; height: 28px; padding: 3px; border-radius: 50%; background: #ffffff80 }
+#remove:hover svg { background: var(--sheet) }
+#remove:focus-visible { outline-offset: -5px }
+#selection.docked { inset: auto 0 4%; padding: 10px 50px; border-radius: 12px }
 #selection.docked #chosen { font-size: 1.15rem }
 .row.selected { background: color-mix(in srgb, var(--choice) 55%, white); border-radius: 8px; border-color: transparent; padding-left: 8px }
 .row.selected textarea { font-weight: 750 }
 .wheel:not(.ready) { visibility: hidden }
 .wheel:disabled { opacity: 1 }
-.wheel.incomplete .hub { background: white; border-radius: 50%; filter: contrast(.4) brightness(1.42) }
+.wheel.incomplete .hub path { opacity: .7 }
 .wheel:active:not(:disabled) .hub { scale: .94 }
 .wheel:focus-visible { outline-offset: 5px }
 .primary {
@@ -130,6 +156,7 @@ canvas { width: 100%; inset: 0; will-change: transform; border-radius: 50% }
 }
 .select { position: relative; justify-content: center; border: 1.5px solid; border-radius: 9px }
 .select svg { position: absolute; right: 9px; width: 16px; stroke-width: 2.4 }
+select option { color: var(--ink); background: var(--sheet) }
 select {
   appearance: none;
   padding: 0 29px 0 12px;
@@ -152,9 +179,9 @@ h2 { font-size: 1.5rem; letter-spacing: -.035em; font-weight: 750 }
   scroll-padding-block: 3px;
 }
 .row { min-height: 47px; gap: 14px; border-top: 1px solid var(--line) }
-.row i { width: 15px; height: 15px; border: 1.4px solid; border-radius: 50%; flex: none }
+.row i { width: 15px; height: 15px; border: 1.4px solid var(--quiet); border-radius: 50%; flex: none }
 .row textarea { min-width: 0; flex: 1; height: 43px; line-height: 43px; resize: none; overflow: hidden; font-size: 1.0625rem; font-weight: 550 }
-.row textarea:focus-visible { outline: 0; box-shadow: inset 0 -2px #245ec0 }
+.row textarea:focus-visible { outline: 0; box-shadow: inset 0 -2px var(--action) }
 textarea::placeholder { color: var(--quiet); font-weight: 400 }
 .row button { width: 44px; margin-right: -6px; color: var(--quiet); border-radius: 50% }
 .row svg { width: 18px }
@@ -165,7 +192,9 @@ textarea::placeholder { color: var(--quiet); font-weight: 400 }
 .remember { gap: 10px; font-weight: 600; min-height: 44px }
 .remember input { width: 18px; height: 18px; cursor: pointer }
 #preferences { text-align: left }
-#preferences .line { border-bottom: 1px solid var(--line); padding-block: 18px; margin-bottom: 8px }
+#preferences .line { border-bottom: 1px solid var(--line); padding-block: 12px }
+#preferences .select select { min-width: 102px }
+#preferences .remember { margin-top: 6px }
 #info, #warning { font-size: .87rem; color: var(--quiet); line-height: 1.5 }
 footer { text-align: center; margin: 28px 0 0; font-size: .84rem; color: var(--quiet) }
 #snackbar {
@@ -181,44 +210,46 @@ footer { text-align: center; margin: 28px 0 0; font-size: .84rem; color: var(--q
   width: min(344px, 100% - 24px);
   padding: 4px 6px 4px 18px;
   border-radius: 14px;
-  background: var(--ink);
-  color: white;
-  box-shadow: 0 4px 18px #18192030;
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
   font-size: .94rem;
   font-weight: 500;
 }
 #removed { display: flex; align-items: baseline; min-width: 0; gap: .3em }
 #removed-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 700 }
-#undo { flex: none; padding: 0 14px; color: #ffda68; outline-offset: -3px; outline-color: #ffda68 }
-#undo:hover { background: #ffffff14 }
-#storage-status, #warning { color: #9d2915 }
+#undo { flex: none; padding: 0 14px; color: var(--action); background: color-mix(in srgb, var(--action) 10%, var(--sheet)); outline-offset: -3px }
+#undo:hover { background: color-mix(in srgb, var(--action) 17%, var(--sheet)) }
+#storage-status, #warning { color: var(--error) }
 #warning:not(:empty) { margin-top: 10px }
 dialog {
   color: var(--ink);
   background: var(--sheet);
-  border: 2px solid;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
   border-radius: 16px;
   width: min(90vw, 390px);
-  padding: 30px 26px 20px;
+  padding: 22px clamp(16px, 5vw, 26px) 20px;
   max-height: 90dvh;
   text-align: center;
 }
 dialog::backdrop { background: #18192085 }
 dialog .primary { width: 100%; margin: 8px auto 0 }
-dialog .close[aria-label] { position: absolute; right: 6px; top: 6px; width: 44px }
+dialog .close[aria-label] { position: absolute; right: 8px; top: 15px; width: 44px; color: var(--quiet) }
 #records { text-align: left }
+#records-title { padding-right: 30px }
 #recent { padding-left: 24px }
 #recent li { border-bottom: 1px solid var(--line); padding: 10px 0; font-weight: 600; overflow-wrap: anywhere }
 #empty, #confirm p { margin: 12px 0 }
 #confirm button { display: inline-flex; width: 46%; min-height: 46px; padding: 0 }
 [hidden] { display: none !important }
 @media (hover:hover) {
-  button:not(:disabled):hover, a:hover { color: #a6321d }
-  .primary:not(:disabled):hover { background: #3b3630; color: white }
-  .select:hover, nav button:hover, .tools button:hover { background: #1819200a }
+  button:not(:disabled):hover, a:hover { color: var(--action) }
+  .primary:not(:disabled):hover { background: var(--action); color: var(--sheet) }
+  .select:hover, nav button:hover, .tools button:hover { background: color-mix(in srgb, var(--ink) 7%, var(--sheet)) }
   .wheel:not(:disabled):hover { color: var(--ink) }
   .wheel:not(:disabled):hover .hub { scale: 1.06 }
-  .row button:not(:disabled):hover { background: #ffdfd6 }
+  .row button:not(:disabled):hover { color: var(--error); background: color-mix(in srgb, var(--error) 10%, var(--sheet)) }
 }
 @media (max-width: 960px) {
   body { padding-inline: 3.5vw }
@@ -247,9 +278,9 @@ dialog .close[aria-label] { position: absolute; right: 6px; top: 6px; width: 44p
   .select svg { right: 5px }
 }
 #status, #limit { font-size: .87rem; color: var(--quiet); margin-top: 0 }
-#limit { color: #9d2915 }
+#limit { color: var(--error) }
 #limit:empty, #status:empty { display: none }
-#rows:has(.row:only-child textarea:placeholder-shown) .row { background: white; border: 1px solid #a3a9b5; padding-inline: 12px; border-radius: 10px; margin-block: 6px 10px }
+#rows:has(.row:only-child textarea:placeholder-shown) .row { background: var(--sheet); border: 1px solid var(--edge); padding-inline: 12px; border-radius: 10px; margin-block: 6px 10px }
 #rows:has(.row:only-child textarea:placeholder-shown) + .bottom { border: 0 }
 #purge { margin-left: 32px; text-decoration: underline; text-underline-offset: .2em }
 .privacy article { max-width: 66ch; margin: 48px auto; line-height: 1.65 }

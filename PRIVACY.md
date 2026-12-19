@@ -11,7 +11,7 @@ Za dobrovoljno čuvanje liste za sledeću posetu sajt traži izričit izbor.
 Pri otvaranju proverava samo sopstveni ključ u lokalnoj memoriji radi vraćanja prethodno
 zatražene funkcije. Ne postavlja poseban identifikator za odbijanje.
 Isključivanje pamćenja uklanja taj zapis. Čuvaju se samo izbor korisnika, popunjene
-opcije, broj kopija i trajanje okretanja, bez roka isteka. Zvuk se ne pamti.
+opcije, broj kopija, trajanje okretanja i izabrana tema, bez roka isteka. Zvuk se ne pamti.
 Poslednjih pet ishoda ostaje samo u memoriji otvorene stranice. Pri učitavanju
 ispravnog starog zapisa prethodni ishodi se uklanjaju bez prikazivanja ako
 pregledač dozvoljava upis.

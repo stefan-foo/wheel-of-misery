@@ -1,0 +1,25 @@
+:root {
+  color-scheme: dark;
+  --ink: #f2f3fb;
+  --paper: #151821;
+  --sheet: #232834;
+  --line: #3d4454;
+  --quiet: #b5bed1;
+  --action: #a5c5ff;
+  --error: #ffa78e;
+  --rim: #3c4558;
+  --edge: #556077;
+  --shadow: 0 6px 26px #05081366;
+}
+header img { filter: brightness(0) invert(.96) }
+.hub { fill: #292b38; stroke: #fff4db }
+.hub circle { stroke: #181920 }
+#selection {
+  background: color-mix(in srgb, var(--choice) 12%, var(--sheet));
+  color: color-mix(in srgb, var(--choice) 85%, white);
+  border-color: var(--choice);
+}
+#remove { color: var(--choice) }
+#remove svg { background: #14192588 }
+.row.selected { background: color-mix(in srgb, var(--choice) 16%, var(--sheet)) }
+dialog::backdrop { background: #060914a8 }

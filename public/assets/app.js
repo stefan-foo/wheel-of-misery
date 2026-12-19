@@ -1,7 +1,8 @@
 import { defaultDuration, durations, repetitions, segments, stopAngle, randomIndex,
-  removeName, sessionFrom, maxLength, maxRows } from './wheel.js'
+  removeName, storageKey, sessionFrom, maxLength, maxRows } from './wheel.js'
 import { advance, angleAt, impacts, deflection } from './mechanics.js'
 import { toggleSound, startSound, playImpacts } from './sound.js'
+import { setAppearance } from './appearance.js'
 import { draw, color } from './disc.js'
 
 const byId = id => document.getElementById(id)
@@ -21,7 +22,7 @@ const sound = byId('sound')
 const pawl = byId('pawl')
 const motion = matchMedia('(prefers-reduced-motion: reduce)')
 const records = byId('records')
-const storageKey = 'wheel-of-misery:v1'
+const appearance = byId('appearance')
 const purge = byId('purge')
 const limit = byId('limit')
 const done = byId('done')
@@ -63,6 +64,8 @@ function restore() {
 
     nextColor = 0
     values = (data.rows.length ? data.rows : ['']).map(makeOption)
+    appearance.value = data.appearance ?? 'system'
+    setAppearance(appearance.value)
     seconds.value = data.seconds
     copies.value = data.copies
     if (raw !== JSON.stringify(data)) save()
@@ -88,7 +91,8 @@ function save() {
   if (!remember.checked) return
   try {
     localStorage.setItem(storageKey, JSON.stringify({
-      agreed: true, rows: options().map(row => row.text.trim()), seconds: Number(seconds.value), copies: Number(copies.value)
+      agreed: true, rows: options().map(row => row.text.trim()), seconds: Number(seconds.value), copies: Number(copies.value),
+      appearance: appearance.value === 'system' ? undefined : appearance.value
     }))
     purge.hidden = true
     warning.textContent = ''
@@ -414,6 +418,11 @@ copies.onchange = () => {
   save()
 }
 seconds.onchange = save
+appearance.onchange = () => {
+  setAppearance(appearance.value)
+  save()
+  byId('storage-status').textContent = warning.textContent
+}
 
 function clearSelection() {
   clearTimeout(settleTimer)

@@ -122,6 +122,18 @@ test('prva poseta nema stanje, prazna i popunjena lista se učitavaju bez primer
   assert.throws(() => sessionFrom('{'))
 })
 
+test('izgled prati sistem bez sačuvane teme, a pri učitavanju se zadržava samo važeći izbor', () => {
+  const data = { agreed: true, rows: ['A', 'B'], seconds: 8, copies: 2 }
+  assert.deepEqual(sessionFrom(JSON.stringify(data)), data)
+  for (const appearance of ['dark', 'light']) {
+    const saved = { ...data, appearance }
+    assert.deepEqual(sessionFrom(JSON.stringify({ ...saved, recent: ['B'] })), saved)
+  }
+  for (const appearance of [null, false, {}, 'sepia']) {
+    assert.throws(() => sessionFrom(JSON.stringify({ ...data, appearance })), TypeError)
+  }
+})
+
 test('stari ishodi se odbacuju bez promene liste, kopija ili trajanja', () => {
   for (const rows of [[], ['A', 'B', 'A']]) {
     const settings = { agreed: true, rows, seconds: 8, copies: 5 }

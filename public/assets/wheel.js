@@ -43,10 +43,13 @@ export function removeName(rows, name) {
   return rows.filter(row => key(row.text) !== key(name))
 }
 
+export const storageKey = 'wheel-of-misery:v1'
+
 export function validSession(data) {
   const isText = value => typeof value === 'string' && Boolean(value.trim()) && value.length <= maxLength
   return data?.agreed === true && Array.isArray(data.rows) && data.rows.length <= maxRows && data.rows.every(isText)
     && durations.includes(data.seconds) && repetitions.includes(data.copies)
+    && (data.appearance === undefined || data.appearance === 'light' || data.appearance === 'dark')
 }
 
 export function sessionFrom(raw) {
@@ -55,5 +58,7 @@ export function sessionFrom(raw) {
   if (!validSession(session)) throw new TypeError('Invalid saved session')
   // Only these fields survive a reload, including for older records with draw history.
   const { agreed, rows, seconds, copies } = session
-  return { agreed, rows, seconds, copies }
+  const data = { agreed, rows, seconds, copies }
+  if (session.appearance !== undefined) data.appearance = session.appearance
+  return data
 }

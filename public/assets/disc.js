@@ -2,7 +2,6 @@ import { pegCount } from './mechanics.js'
 
 const palette = ['#ff886d', '#ffda68', '#a6dca5', '#83c6ed', '#bca5f5', '#ffa7c2']
 const ink = '#181920'
-const cream = '#ffffff'
 const tau = 2 * Math.PI
 
 export function color(index) {
@@ -32,10 +31,13 @@ export function draw(canvas, entries, order) {
   const ctx = canvas.getContext('2d')
   ctx.setTransform(1.6, 0, 0, 1.6, 800, 800)
   ctx.clearRect(-500, -500, 1000, 1000)
-  circle(ctx, 500, ink)
-  circle(ctx, 495, cream)
+  // Leave the rim transparent so it can follow the page theme during a spin.
+  ctx.beginPath()
+  ctx.arc(0, 0, 497.5, 0, tau)
+  ctx.lineWidth = 5
+  ctx.strokeStyle = ink
+  ctx.stroke()
   circle(ctx, 462, ink)
-  circle(ctx, 455, cream)
   for (let i = 0; i < pegCount; i++) {
     ctx.save()
     ctx.rotate((i + 0.5) * tau / pegCount)

@@ -2,12 +2,15 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="color-scheme" content="light dark">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Privacy and data — Wheel of Misery</title>
   <meta name="description" content="What the wheel keeps in your browser, how to delete it and what the hosting provider may receive.">
   <link rel="canonical" href="https://wheel.byintent.dev/privacy">
   <link rel="icon" href="mark.svg">
   <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" id="dark-theme" href="assets/dark.css" media="(prefers-color-scheme: dark)">
+  <script type="module" src="assets/appearance.js"></script>
 </head>
 <body class="privacy">
   <header>
@@ -23,10 +26,10 @@
     The wheel never writes new results to browser storage. Reloading or closing the page
     clears history, even when saving is on.</p>
     <p>Checking <strong>Remember on this device</strong> in Settings allows the app to keep
-    that choice, nonempty options, the number of copies and the spin duration
+    that choice, nonempty options, the number of copies, spin duration and appearance
     in your browser’s local storage (<code>localStorage</code>). This restores your list and settings
     when you return to the same site in the same browser profile. Sound is on by default. Your mute setting is not saved.</p>
-    <p>On opening the wheel, the app checks for its own record, <code>wheel-of-misery:v1</code>.
+    <p>On opening a page, the app checks for its own record, <code>wheel-of-misery:v1</code>.
     This record has no automatic expiry. It stays until you or your browser clear it.
     When the app finds a valid record from an older version, it removes the stored results
     without displaying them. If the browser blocks this update, old data may remain.

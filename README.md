@@ -24,7 +24,9 @@ The wheel supports up to 200 rows of 120 characters each.
   the layout. Changing Copies while shuffled shuffles the new segments too.
   Hold Shuffle or press ↓ while it has focus, then choose **Reset order**
   to repeat the list in order again. Reloading also starts in list order.
-- **Settings** controls saving and spin duration. The default spin lasts eight
+- **Appearance** in Settings follows your browser by default. Choose **Light**
+  or **Dark** to override it, or **System** to follow the browser again.
+- **Settings** also controls saving and spin duration. The default spin lasts eight
   seconds, with a quick start and a gradual stop. With reduced motion enabled,
   the result appears immediately without clicks.
 - **Sound** is on by default. Mute it for this visit with the speaker icon.
@@ -44,7 +46,7 @@ and previous draws have no effect on the choice. Consecutive results can match.
 ## Privacy
 
 Saving is off by default. **Remember on this device** keeps the current options,
-copies and spin duration in `localStorage` without an expiration date. Turn it
+copies, spin duration and appearance in `localStorage` without an expiration date. Turn it
 off to delete the saved record. History holds up to five draws in memory and
 starts empty on every reload. Undo also stays in memory. The wheel removes previously saved results when
 it loads a valid older record and storage is writable.

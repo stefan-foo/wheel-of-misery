@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="color-scheme" content="light dark">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Wheel of Misery — Free Random Name and Option Picker</title>
   <meta name="description" content="Spin a free random wheel to pick a name or choose between options.">
@@ -17,6 +18,8 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="mark.svg">
   <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" id="dark-theme" href="assets/dark.css" media="(prefers-color-scheme: dark)">
+  <link rel="modulepreload" href="assets/appearance.js">
   <link rel="modulepreload" href="assets/wheel.js">
   <link rel="modulepreload" href="assets/disc.js">
   <link rel="modulepreload" href="assets/mechanics.js">
@@ -52,7 +55,11 @@
     <section class="stage" aria-label="Random wheel for names and other options">
       <button class="wheel" id="go" aria-label="Spin the wheel" title="Spin the wheel" disabled>
         <span class="rotor"><canvas id="disc" width="1600" height="1600" aria-hidden="true"></canvas></span>
-        <img class="hub" src="mark.svg" alt="">
+        <svg class="hub" viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="47" stroke-width="6"/>
+          <path transform="rotate(-10 50 50)" stroke-width="7" fill="none"
+            d="M27 35l12 12m0-12L27 47m34-12 12 12m0-12L61 47M32 71c6-15 30-15 36 0"/>
+        </svg>
         <svg class="pointer" viewBox="0 0 68 92" aria-hidden="true">
           <defs>
             <linearGradient id="enamel" x1="0" y1="0" x2="1" y2=".25">
@@ -118,13 +125,23 @@
   <dialog id="preferences" aria-labelledby="preferences-title">
     <button class="close" aria-label="Close"><svg><use href="#x"/></svg></button>
     <h2 id="preferences-title">Settings</h2>
+    <label class="line" for="appearance">Appearance
+      <span class="select">
+        <select id="appearance" autocomplete="off">
+          <option value="system">System</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+        <svg><use href="#down"/></svg>
+      </span>
+    </label>
     <label class="line" for="seconds">Spin duration
       <span class="select"><select id="seconds"></select><svg><use href="#down"/></svg></span>
     </label>
     <label class="remember"><input type="checkbox" id="remember" autocomplete="off" aria-describedby="info">
         <span>Remember on this device</span>
       </label>
-    <p id="info">Save options, copies and spin duration only. Turn off to delete saved data. <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></p>
+    <p id="info">Save options, copies, spin duration and appearance. Turn off to delete saved data. <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></p>
     <p id="storage-status" role="status"></p>
   </dialog>
   <dialog id="records" aria-labelledby="records-title">
