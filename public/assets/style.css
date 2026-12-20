@@ -21,6 +21,13 @@
 ::selection { background: #ffda72; color: #181920 }
 body, h1, h2, p { margin: 0 }
 body { padding: 0 5vw 36px }
+body:has(> main) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
 button, input, textarea, select { font: inherit; color: inherit; border: 0; background: none; padding: 0; margin: 0 }
 button, select, .remember { cursor: pointer; touch-action: manipulation }
 button, .select, .line, header, .tools, .row, nav, .copies, .remember { display: flex; align-items: center }
@@ -46,7 +53,7 @@ button svg, .select svg {
   pointer-events: none;
 }
 .symbols { position: absolute; width: 0; height: 0 }
-header, main { max-width: 1120px; margin-inline: auto }
+header, main { width: 100%; max-width: 1120px; margin-inline: auto }
 header { justify-content: space-between; padding: 18px 0 }
 header img { display: block; width: clamp(178px, 54vw, 243px); height: auto }
 nav button, .tools button, .close[aria-label] { width: 44px; border-radius: 50% }
@@ -277,7 +284,8 @@ textarea::placeholder { color: var(--quiet); font-weight: 400 }
 #preferences .select select { min-width: 102px }
 #preferences .remember { margin-top: 6px }
 #info, #warning { font-size: .87rem; color: var(--quiet); line-height: 1.5 }
-footer { text-align: center; margin: 28px 0 0; font-size: .84rem; color: var(--quiet) }
+footer { text-align: center; margin-top: auto; padding-top: 22px; font-size: .84rem; color: var(--quiet) }
+footer:has(+ #snackbar:not([hidden])) { padding-bottom: 68px }
 footer details { display: inline-block }
 footer summary, footer a { padding-block: 8px }
 footer summary { display: inline-block; cursor: pointer; text-decoration: underline; text-underline-offset: .17em }
