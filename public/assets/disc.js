@@ -54,22 +54,28 @@ export function draw(canvas, entries, order) {
   // The empty face is unlabelled decoration, separate from the selectable fields.
   const fields = order.length ? order.map(i => entries[i]) : palette.map(color => ({ color }))
   const step = tau / fields.length
-  const size = Math.min(60, Math.floor(1250 / fields.length))
+  const dense = 1250 / fields.length < 16
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
   ctx.strokeStyle = ink
   ctx.lineWidth = Math.min(6, 350 / fields.length)
-  fields.forEach((entry, i) => {
+  for (let i = 0; i < fields.length;) {
+    const entry = fields[i]
     const start = i * step - Math.PI / 2
+    // Avoid a mesh of subpixel borders without changing any selection angles.
+    let span = 1
+    while (dense && fields[i + span] === entry) span++
+    i += span
+    const size = Math.min(60, Math.floor(1250 * span / fields.length))
     ctx.beginPath()
     ctx.moveTo(0, 0)
-    ctx.arc(0, 0, 458, start, start + step)
+    ctx.arc(0, 0, 458, start, start + step * span)
     ctx.closePath()
     ctx.fillStyle = entry.color
     ctx.fill()
     ctx.stroke()
-    if (!order.length || size < 16) return
-    const angle = start + step / 2
+    if (!order.length || size < 16) continue
+    const angle = start + step * span / 2
     ctx.save()
     ctx.rotate(angle)
     ctx.translate(290, 0)
@@ -77,5 +83,5 @@ export function draw(canvas, entries, order) {
     ctx.fillStyle = ink
     ctx.fillText(label(ctx, entry.text.trim(), size), 0, -3)
     ctx.restore()
-  })
+  }
 }

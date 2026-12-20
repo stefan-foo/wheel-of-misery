@@ -1,7 +1,8 @@
 import { advance, angleAt, pegCount, impacts, deflection, strike } from '../public/assets/mechanics.js'
+import { draw } from '../public/assets/disc.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { defaultDuration, durations, repetitions, fieldAt, stopAngle, chance, segments, removeName, rememberGroup, groupPreviews, optionLines, editLines, randomIndex, validSession, sessionFrom } from '../public/assets/wheel.js'
+import { defaultDuration, durations, repetitions, fieldAt, stopAngle, chance, parseCount, segments, removeName, rememberGroup, groupPreviews, optionLines, editLines, randomIndex, validSession, sessionFrom } from '../public/assets/wheel.js'
 
 test('svaka neprazna linija je zasebna opcija, uključujući ponovljene', () => {
   assert.deepEqual(optionLines('A\r\n \t\r\nB\n\nA\rC\n'), ['A', 'B', 'A', 'C'])
@@ -142,6 +143,41 @@ test('stari zapis ostaje čitljiv, zvuk i grupe se učitavaju bez ishoda', () =>
     { groups: Array.from({ length: 11 }, (_, i) => ({ rows: ['X', String(i)] })) },
     { groups: [{ rows: ['A', 'B'], recent: ['B'] }] }
   ]) assert.throws(() => sessionFrom(JSON.stringify({ ...data, ...bad })), TypeError)
+})
+
+test('ručni unos prihvata samo cele brojeve do raspoložive granice', () => {
+  for (const text of ['', ' ', '0', '-1', '+3', '3.1', '2e1', '3a', '100']) {
+    assert.equal(parseCount(text, 99), null)
+  }
+  assert.equal(parseCount('1', 1), 1)
+  assert.equal(parseCount('99', 99), 99)
+  assert.equal(parseCount('5', 4), null)
+})
+
+test('gust prikaz spaja susedna polja iste opcije bez pomeranja granica', () => {
+  const arcs = []
+  const labels = []
+  const ctx = {
+    setTransform() {}, clearRect() {}, beginPath() {}, closePath() {}, moveTo() {},
+    stroke() {}, fill() {}, save() {}, restore() {}, translate() {}, rotate() {},
+    arc(x, y, radius, start, end) { if (radius === 458) arcs.push([start, end]) },
+    measureText() { return { width: 100 } },
+    fillText(text) { labels.push(text) }
+  }
+  const canvas = { getContext: () => ctx }
+  const entries = [{ text: 'A' }, { text: 'B' }]
+  draw(canvas, entries, segments([99, 1], 5))
+  assert.equal(arcs.length, 10)
+  assert.deepEqual(labels, Array(5).fill('A'))
+  const angle = i => 2 * Math.PI * i / 500 - Math.PI / 2
+  for (let i = 0; i < 5; i++) {
+    assert.ok(Math.abs(arcs[2 * i][0] - angle(i * 100)) < 1e-10)
+    assert.ok(Math.abs(arcs[2 * i][1] - angle(i * 100 + 99)) < 1e-10)
+    assert.ok(Math.abs(arcs[2 * i + 1][1] - angle(i * 100 + 100)) < 1e-10)
+  }
+  arcs.length = 0
+  draw(canvas, entries, segments([2, 1], 2))
+  assert.equal(arcs.length, 6)
 })
 
 test('pojedinačni brojevi određuju procente, a kopije i mešanje čuvaju odnos', () => {

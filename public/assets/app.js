@@ -1,5 +1,5 @@
 import { defaultDuration, durations, repetitions, segments, landingArc, stopAngle, randomIndex,
-  chance, maxCount, maxExtra, removeName, optionLines, editLines, rememberGroup, groupPreviews, storageKey, sessionFrom, maxLength, maxRows } from './wheel.js'
+  chance, parseCount, maxCount, maxExtra, removeName, optionLines, editLines, rememberGroup, groupPreviews, storageKey, sessionFrom, maxLength, maxRows } from './wheel.js'
 import { bindWheel } from './gestures.js'
 import { advance, angleAt, impacts, deflection, handSpin, pegCount, impactStrength } from './mechanics.js'
 import { setSound, toggleSound, startSound, playImpact, playImpacts } from './sound.js'
@@ -76,10 +76,7 @@ function currentList() {
 function loadList({ rows, counts }) {
   nextColor = 0
   values = rows.length ? rows.map(makeOption) : [makeOption('')]
-  if (counts) {
-    values.forEach((value, i) => { value.count = counts[i] })
-    showCounts = true
-  }
+  if (counts) values.forEach((value, i) => { value.count = counts[i] })
 }
 
 function restore() {
@@ -234,9 +231,13 @@ function update() {
   controls()
 }
 
+function countLimit(count) {
+  const remaining = maxExtra - (order.length / Number(copies.value) - layout.length)
+  return Math.min(maxCount, count + remaining)
+}
+
 function refreshRows() {
-  const total = layout.reduce((sum, n) => sum + n, 0)
-  const full = total - layout.length >= maxExtra
+  const total = order.length / Number(copies.value)
   for (const [i, row] of Array.from(rows.children).entries()) {
     const name = values[i].text.trim()
     row.querySelector('textarea').setAttribute('aria-label', 'Option ' + (i + 1))
@@ -245,10 +246,16 @@ function refreshRows() {
     const less = row.querySelector('.less')
     const more = row.querySelector('.more')
     less.disabled = !name || count === 1
-    more.disabled = !name || count === maxCount || full
+    const maximum = countLimit(count)
+    more.disabled = !name || count === maximum
     less.setAttribute('aria-label', 'Decrease count for ' + (name || 'option'))
     more.setAttribute('aria-label', 'Increase count for ' + (name || 'option'))
-    row.querySelector('.quantity').textContent = count
+    const field = row.querySelector('.quantity')
+    field.disabled = !name
+    field.setAttribute('aria-label', 'Count for ' + (name || 'option'))
+    field.setAttribute('aria-valuenow', count)
+    field.setAttribute('aria-valuemax', maximum)
+    if (field.value !== String(count)) field.value = count
     row.querySelector('.chance').textContent = name ? chance(count, total) : '—'
     row.querySelector('.remove-row').hidden = !name && values.length === 1
     row.querySelector('.remove-row').setAttribute('aria-label', 'Remove ' + (name || 'row ' + (i + 1)))
@@ -271,7 +278,7 @@ function insertEmpty(i) {
 
 function stopEditing() {
   done.hidden = true
-  if (document.activeElement.matches('#rows textarea, #done')) document.activeElement.blur()
+  if (document.activeElement.matches('#rows textarea, #rows input, #done')) document.activeElement.blur()
   if (!textMode && values.length > 1 && values.some(row => !row.text.trim())) {
     values = options()
     if (!values.length) values.push(makeOption(''))
@@ -281,12 +288,12 @@ function stopEditing() {
 
 done.onclick = stopEditing
 rows.addEventListener('focusin', event => {
-  if (event.target.matches('textarea')) done.hidden = false
+  if (event.target.matches('textarea, .quantity')) done.hidden = false
 })
 rows.addEventListener('focusout', () => {
   requestAnimationFrame(() => {
     if (document.activeElement.closest('#rows button')) done.hidden = true
-    else if (!document.activeElement.closest('#rows textarea, #done')) stopEditing()
+    else if (!document.activeElement.closest('#rows textarea, #rows input, #done')) stopEditing()
   })
 })
 
@@ -369,16 +376,48 @@ function makeRow(value) {
     showRows(i + lines.length - 1)
     save()
   }
-  function adjust(delta) {
+  const field = row.querySelector('.quantity')
+  function setCount(count) {
+    if (value.count === count) return
     dismissUndo()
     editedGroup()
-    value.count += delta
+    value.count = count
     update()
     save()
     byId('announcement').textContent = value.text + ', count ' + value.count + ', ' + row.querySelector('.chance').textContent
   }
-  row.querySelector('.less').onclick = () => adjust(-1)
-  row.querySelector('.more').onclick = () => adjust(1)
+  row.querySelector('.less').onclick = () => setCount(value.count - 1)
+  row.querySelector('.more').onclick = () => setCount(value.count + 1)
+  field.onfocus = field.onclick = () => field.select()
+  field.oninput = () => {
+    const maximum = countLimit(value.count)
+    const count = parseCount(field.value, maximum)
+    field.setAttribute('aria-invalid', String(count === null))
+    limit.textContent = count === null && field.value ? 'Enter a whole number from 1 to ' + maximum + '.' : ''
+    if (count !== null) setCount(count)
+  }
+  field.onblur = () => {
+    field.value = value.count
+    field.removeAttribute('aria-invalid')
+    limit.textContent = ''
+  }
+  field.onkeydown = event => {
+    if (event.isComposing) return
+    if (event.key === 'Enter' || event.key === 'Escape') {
+      event.preventDefault()
+      stopEditing()
+      return
+    }
+    const maximum = countLimit(value.count)
+    const next = { ArrowUp: value.count + 1, ArrowDown: value.count - 1, Home: 1, End: maximum }[event.key]
+    if (next === undefined) return
+    event.preventDefault()
+    field.removeAttribute('aria-invalid')
+    limit.textContent = ''
+    setCount(Math.max(1, Math.min(maximum, next)))
+    field.value = value.count
+    field.select()
+  }
   row.querySelector('.remove-row').onclick = event => {
     if (selected === value) {
       removeChoice(event.currentTarget)

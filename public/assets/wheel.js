@@ -45,6 +45,12 @@ export const maxLength = 120
 export const maxCount = 99
 export const maxExtra = 200
 
+export function parseCount(text, maximum) {
+  if (!/^[1-9]\d*$/.test(text)) return null
+  const count = Number(text)
+  return count <= maximum ? count : null
+}
+
 export function chance(count, total) {
   const percent = 100 * count / total
   return Number(percent.toFixed(percent < 1 ? 2 : 1)) + '%'

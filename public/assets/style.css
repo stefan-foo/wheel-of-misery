@@ -219,7 +219,7 @@ h2 { font-size: 1.5rem; letter-spacing: -.035em; font-weight: 750 }
   max-height: min(45svh, 300px);
   scrollbar-width: thin;
 }
-#rows:has(#option-lines) + .bottom { border-top: 0 }
+#rows:has(#option-lines) + .bottom { justify-content: flex-end; border-top: 0 }
 .row { min-height: 47px; gap: 14px; border-top: 1px solid var(--line) }
 .row i { width: 15px; height: 15px; border: 1.4px solid var(--quiet); border-radius: 50%; flex: none }
 .row textarea { min-width: 0; flex: 1; height: 43px; line-height: 43px; resize: none; overflow: hidden; font-size: 1.0625rem; font-weight: 550 }
@@ -236,7 +236,7 @@ textarea::placeholder { color: var(--quiet); font-weight: 400 }
 }
 .advanced .stepper {
   display: grid;
-  grid-template-columns: 1fr 24px 1fr;
+  grid-template-columns: 1fr 32px 1fr;
   align-items: center;
   text-align: center;
   font-weight: 650;
@@ -244,6 +244,9 @@ textarea::placeholder { color: var(--quiet); font-weight: 400 }
   background: color-mix(in srgb, var(--ink) 6%, var(--sheet));
   border-radius: 10px;
 }
+.quantity { width: 100%; height: 38px; text-align: center; font-size: 1rem; border-radius: 6px; outline-offset: -2px }
+.quantity:focus { background: var(--sheet); outline: 2px solid var(--action) }
+.quantity[aria-invalid="true"] { color: var(--error); outline-color: var(--error) }
 .stepper button { min-height: 38px; font-size: 1.22rem; color: var(--action); font-weight: 500; outline-offset: -3px }
 .stepper button:disabled { color: var(--quiet); opacity: .45 }
 .advanced .chance { display: block; text-align: right; font-size: .88rem; font-weight: 550; color: var(--quiet) }
@@ -251,13 +254,13 @@ textarea::placeholder { color: var(--quiet); font-weight: 400 }
 .advanced .selected i { margin-left: 4px }
 .advanced .row:only-child:has(textarea:placeholder-shown) { display: flex }
 .advanced .row:only-child:has(textarea:placeholder-shown) :is(.stepper, .chance) { display: none }
-#advanced { position: relative; padding-inline: 9px; color: var(--quiet); font-size: .88rem }
+#advanced { position: relative }
 #advanced[aria-pressed="true"] { color: var(--action); background: color-mix(in srgb, var(--action) 10%, var(--sheet)) }
 #advanced.weighted[aria-pressed="false"]::after {
   content: "";
   position: absolute;
-  right: 0;
-  top: 10px;
+  right: 5px;
+  top: 6px;
   width: 6px;
   height: 6px;
   background: var(--action);
@@ -384,7 +387,6 @@ dialog .close[aria-label] { position: absolute; right: 8px; top: 15px; width: 44
   .tools button { width: 40px }
   .copies { font-size: .81rem; gap: 5px }
   #add { font-size: .85rem; gap: 4px }
-  #advanced { font-size: .83rem; padding-inline: 7px }
   .advanced .row { grid-template-columns: 20px minmax(0, 1fr) 94px 48px 34px; gap: 4px }
   .advanced .chance { font-size: .81rem }
   .advanced .remove-row { width: 38px }
@@ -392,8 +394,11 @@ dialog .close[aria-label] { position: absolute; right: 8px; top: 15px; width: 44
   .select svg { right: 5px }
 }
 @media (max-width: 349px) {
-  #add { width: 44px }
-  #add span { display: none }
+  .tools button { width: 37px }
+  #done { padding-inline: 4px }
+}
+@media (min-width: 761px) and (max-width: 970px) {
+  .sheet:has(#done:not([hidden])) #count { display: none }
 }
 #status, #limit { font-size: .87rem; color: var(--quiet); margin-top: 0 }
 #limit { color: var(--error) }

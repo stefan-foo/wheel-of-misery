@@ -53,6 +53,7 @@
     <symbol id="past" viewBox="0 0 24 24"><path d="M3 4v5h5M3.6 9A9 9 0 1 1 4 16m8-9v5l3 2"/></symbol>
     <symbol id="text-lines" viewBox="0 0 24 24"><path d="M3 5h18M3 10h12M3 15h18M3 20h9"/></symbol>
     <symbol id="list-rows" viewBox="0 0 24 24"><path d="M9 5h12M9 12h12M9 19h12"/><path stroke-width="3.5" d="M3.5 5h.01M3.5 12h.01M3.5 19h.01"/></symbol>
+    <symbol id="odds" viewBox="0 0 24 24"><path d="M5 19 19 5"/><circle cx="6.5" cy="6.5" r="2.6"/><circle cx="17.5" cy="17.5" r="2.6"/></symbol>
     <symbol id="mix" viewBox="0 0 24 24"><path d="M2 6h2c7 0 8 12 15 12h3m-3-3 3 3-3 3M2 18h2q3 0 5-3m6-6q2-3 5-3h2m-3-3 3 3-3 3"/></symbol>
     <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
     <symbol id="plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
@@ -117,6 +118,9 @@
             <button id="editor-mode" aria-controls="rows" aria-label="Switch to text editor" title="Switch to text editor">
               <svg aria-hidden="true"><use href="#text-lines"/></svg>
             </button>
+            <button id="advanced" aria-pressed="false" aria-controls="rows" aria-label="Advanced options" title="Advanced options">
+              <svg aria-hidden="true"><use href="#odds"/></svg>
+            </button>
             <div id="order-tools">
               <button id="shuffle" aria-label="Shuffle segments" title="Shuffle segments"
                 aria-expanded="false" aria-controls="reset-order" aria-keyshortcuts="ArrowDown Shift+F10">
@@ -131,8 +135,7 @@
         <p id="limit" role="alert"></p>
         <div id="rows"></div>
         <div class="line bottom">
-          <button id="add" aria-label="Add option"><svg><use href="#plus"/></svg><span>Add option</span></button>
-          <button id="advanced" aria-pressed="false" aria-controls="rows">Advanced</button>
+          <button id="add"><svg><use href="#plus"/></svg>Add option</button>
           <label class="copies" for="copies">Copies
             <span class="select"><select id="copies"></select><svg><use href="#down"/></svg></span>
           </label>
@@ -232,7 +235,8 @@
       <textarea rows="1" wrap="off" enterkeyhint="enter" autocomplete="off" spellcheck="false" placeholder="Option" dir="auto"></textarea>
       <div class="stepper">
         <button class="less">−</button>
-        <span class="quantity"></span>
+        <input class="quantity" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off"
+          role="spinbutton" aria-valuemin="1" aria-describedby="limit">
         <button class="more">+</button>
       </div>
       <span class="chance"></span>
