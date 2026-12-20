@@ -5,19 +5,32 @@
   <meta name="google-site-verification" content="KK0iKiUjMs6_s9wJCXeAoaEJT7_S7KcJY4A5CTS5Pgg" />
   <meta name="color-scheme" content="light dark">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Wheel of Misery — Free Random Name and Option Picker</title>
-  <meta name="description" content="Spin a free random wheel to pick a name or choose between options.">
+  <title>Wheel of Misery | Free Random Name Picker</title>
+  <meta name="description" content="Paste a list of names or options and spin the wheel to pick one at random. Remove each pick as you go. Your list stays in your browser.">
   <link rel="canonical" href="https://wheel.byintent.dev/">
+  <meta property="og:site_name" content="Wheel of Misery">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "Wheel of Misery",
+      "url": "https://wheel.byintent.dev/"
+    }
+  </script>
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://wheel.byintent.dev/">
-  <meta property="og:title" content="Wheel of Misery — Free Random Name and Option Picker">
-  <meta property="og:description" content="Spin a free random wheel to pick a name or choose between options.">
+  <meta property="og:title" content="Wheel of Misery | Free Random Name Picker">
+  <meta property="og:description" content="Paste a list of names or options and spin the wheel to pick one at random. Remove each pick as you go. Your list stays in your browser.">
   <meta property="og:image" content="https://wheel.byintent.dev/preview.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Wheel of Misery with six colorful choices on a spinning wheel">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="mark.svg">
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="favicon-96.png" type="image/png" sizes="96x96">
+  <link rel="icon" href="mark.svg" type="image/svg+xml" sizes="any">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
+  <link rel="manifest" href="site.webmanifest">
   <link rel="stylesheet" href="assets/style.css">
   <link rel="stylesheet" id="dark-theme" href="assets/dark.css" media="(prefers-color-scheme: dark)">
   <link rel="modulepreload" href="assets/appearance.js">
@@ -124,11 +137,21 @@
       <button id="purge" hidden>Delete saved data</button>
     </section>
   </main>
-  <footer><a href="privacy.html" target="_blank" rel="noopener">Privacy and data</a> · <a href="mailto:byintentdev@gmail.com">Contact</a></footer>
+  <footer>
+    <details>
+      <summary>How it works</summary>
+      <p>Wheel of Misery picks a name or option at random. Each slice has the same chance.
+      With two slices for Alex and one for Sam, Alex is twice as likely to be picked.</p>
+      <p>A harder flick makes the wheel spin longer. The odds stay the same.</p>
+    </details>
+    <span aria-hidden="true"> · </span>
+    <a href="privacy.html" target="_blank" rel="noopener">Privacy and data</a> · <a href="mailto:byintentdev@gmail.com">Contact</a>
+  </footer>
   <div id="snackbar" hidden>
     <span id="removed"><bdi id="removed-name"></bdi> removed</span>
     <button id="undo" aria-describedby="removed">Undo</button>
   </div>
+  <div data-nosnippet>
   <dialog id="consent" aria-labelledby="consent-title" aria-describedby="consent-purpose consent-details">
     <h2 id="consent-title" tabindex="-1" autofocus>Remember this wheel?</h2>
     <p id="consent-purpose">Your browser can save your list and settings for next time.</p>
@@ -173,6 +196,7 @@
     <button class="close">Cancel</button>
     <button id="erase" class="primary">Clear all</button>
   </dialog>
+  </div>
   <template id="text-editor">
     <textarea id="option-lines" aria-label="Options, one per line" aria-describedby="limit" rows="6"
       placeholder="Option" autocomplete="off" spellcheck="false" dir="auto"></textarea>

@@ -1,4 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <circle cx="50" cy="50" r="47" fill="#fff" stroke="#181920" stroke-width="6"/>
-  <path d="M78 46a28 28 0 1 0-6 22M78 26v20H58" fill="none" stroke="#181920" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <circle cx="48" cy="50" r="46" fill="#181920"/>
+  <g stroke="#181920" stroke-width="2" stroke-linejoin="round">
+    <path fill="#ff886d" d="M48 50V8a42 42 0 0 1 36.37 21Z"/>
+    <path fill="#ffda68" d="M48 50l36.37-21a42 42 0 0 1 0 42Z"/>
+    <path fill="#a6dca5" d="M48 50l36.37 21A42 42 0 0 1 48 92Z"/>
+    <path fill="#83c6ed" d="M48 50v42a42 42 0 0 1-36.37-21Z"/>
+    <path fill="#bca5f5" d="M48 50 11.63 71a42 42 0 0 1 0-42Z"/>
+    <path fill="#ffa7c2" d="M48 50 11.63 29A42 42 0 0 1 48 8Z"/>
+    <path fill="#ff6042" stroke-width="3" d="M39 10a9 9 0 0 1 18 0q0 4-9 16-9-12-9-16Z"/>
+  </g>
+  <circle cx="48" cy="10" r="3.5" fill="#fff4db"/>
+  <circle cx="48" cy="50" r="20" fill="#181920"/>
+  <path d="M38 43l6 6m0-6-6 6m14-6 6 6m0-6-6 6M41 59q7-10 14 0"
+    stroke="#fff4db" stroke-width="3.5" stroke-linecap="round" fill="none"/>
 </svg>

@@ -2,7 +2,7 @@
 
 Spin a wheel to pick a name or choose between options at random.
 
-[Spin the wheel](https://wheel.byintent.dev/) · [Privacy and data](https://wheel.byintent.dev/privacy) · [Contact](mailto:byintentdev@gmail.com)
+[Open Wheel of Misery](https://wheel.byintent.dev/) · [Privacy and data](https://wheel.byintent.dev/privacy) · [Contact](mailto:byintentdev@gmail.com)
 
 ![A wheel with six lunch options](public/preview.png)
 
@@ -92,7 +92,7 @@ functions or database are required. Keep Web Analytics disabled.
 [Response headers](public/_headers) restrict scripts and other resources to
 the site itself. Browsers revalidate the scripts and stylesheet on each visit
 so the controls and layout match the current HTML. On a different domain,
-update canonical and sharing URLs,
+update the homepage's WebSite URL, canonical and sharing URLs,
 [robots.txt](public/robots.txt), the [sitemap](public/sitemap.xml) and the
 privacy notice. Review [hosting and privacy considerations](PRIVACY.md)
 before publishing. Verify HTTPS, headers, a complete spin and deletion of

@@ -239,6 +239,14 @@ textarea::placeholder { color: var(--quiet); font-weight: 400 }
 #preferences .remember { margin-top: 6px }
 #info, #warning { font-size: .87rem; color: var(--quiet); line-height: 1.5 }
 footer { text-align: center; margin: 28px 0 0; font-size: .84rem; color: var(--quiet) }
+footer details { display: inline-block }
+footer summary, footer a { padding-block: 8px }
+footer summary { display: inline-block; cursor: pointer; text-decoration: underline; text-underline-offset: .17em }
+footer summary::-webkit-details-marker { display: none }
+footer summary:hover { color: var(--action) }
+footer details[open] { display: block; margin: 0 auto 18px; max-width: 52ch }
+footer details[open] + span { display: none }
+footer details p { margin-top: .7em; text-align: left; font-size: .96rem; line-height: 1.5; color: var(--ink) }
 #snackbar {
   position: fixed;
   z-index: 2;
