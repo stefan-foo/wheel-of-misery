@@ -341,12 +341,35 @@ dialog .close[aria-label] { position: absolute; right: 8px; top: 15px; width: 44
 #rows:has(.row:only-child textarea:placeholder-shown) .row { background: var(--sheet); border: 1px solid var(--edge); padding-inline: 12px; border-radius: 10px; margin-block: 6px 10px }
 #rows:has(.row:only-child textarea:placeholder-shown) + .bottom { border: 0 }
 #purge { margin-left: 32px; text-decoration: underline; text-underline-offset: .2em }
-.privacy article { max-width: 66ch; margin: 48px auto; line-height: 1.65 }
-.privacy article h1 { letter-spacing: -.035em; line-height: 1.2 }
-.privacy article h2 { margin-top: 1.4em; line-height: 1.25 }
-.privacy article p { margin: .8em 0 }
-.privacy a { font-weight: 600 }
-.privacy code { overflow-wrap: anywhere }
+.article-page article { max-width: 66ch; margin: 48px auto; line-height: 1.65 }
+.article-page article h1 { letter-spacing: -.035em; line-height: 1.2 }
+.article-page article h2 { margin-top: 1.4em; line-height: 1.25 }
+.article-page article p { margin: .8em 0 }
+.article-page a { font-weight: 600 }
+.article-page code { overflow-wrap: anywhere }
+.chances {
+  margin: 1.4em 0;
+  padding: clamp(14px, 4vw, 24px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--sheet);
+}
+.chances figcaption { font-weight: 750; font-size: 1.1rem; letter-spacing: -.02em }
+.chances div { margin-top: 16px; display: grid; grid-template-columns: 1fr auto; gap: 6px; font-size: .93rem }
+.chances ol {
+  grid-column: 1 / -1;
+  display: flex;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  gap: 2px;
+  border-radius: 7px;
+}
+.chances li { flex: 1; text-align: center; padding-block: 7px; font-weight: 650; color: #181920 }
+.chances li:nth-child(3n+1) { background: #ff886d }
+.chances li:nth-child(3n+2) { background: #ffda68 }
+.chances li:nth-child(3n) { background: #83c6ed }
 @media (max-width: 380px) {
   #status { font-size: .82rem }
 }

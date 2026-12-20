@@ -39,7 +39,7 @@ test('prelaz preko granice ugla, više krugova, promena smera i pauza', () => {
 test('brži pokret daje dužu i bržu vrtnju u oba smera, do osam sekundi', () => {
   for (const direction of [-1, 1]) {
     let previous = 0
-    for (const velocity of [90, 180, 360, 720, 1080, 1800]) {
+    for (const velocity of [90, 180, 360, 720, 1080, 1800, 1980, 2160]) {
       const speeds = []
       for (const arc of [0, 1, 90, 180, 270, 359.99]) {
         const { end, seconds, decay } = handSpin(0, arc, velocity * direction)
@@ -53,8 +53,13 @@ test('brži pokret daje dužu i bržu vrtnju u oba smera, do osam sekundi', () =
       assert.ok(Math.max(...speeds) - Math.min(...speeds) < .01)
       previous = speeds[0]
     }
-    assert.deepEqual(handSpin(80, 120, direction * 50000), handSpin(80, 120, direction * 1800))
+    assert.deepEqual(handSpin(80, 120, direction * 50000), handSpin(80, 120, direction * 2160))
     assert.equal(handSpin(80, 120, direction * 50000).seconds, 8)
+    const fast = handSpin(0, 180, direction * 1800)
+    const hard = handSpin(0, 180, direction * 2160)
+    assert.equal(fast.seconds, hard.seconds)
+    assert.ok(Math.abs(hard.end) > Math.abs(fast.end))
+    assert.ok(previous > 6.7 * 360 && previous < 6.8 * 360)
   }
 })
 

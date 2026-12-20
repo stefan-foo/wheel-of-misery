@@ -2,7 +2,7 @@
 
 Spin a wheel to pick a name or choose between options at random.
 
-[Open Wheel of Misery](https://wheel.byintent.dev/) · [Privacy and data](https://wheel.byintent.dev/privacy) · [Contact](mailto:byintentdev@gmail.com)
+[Wheel of Misery](https://wheel.byintent.dev/) · [How the odds work](https://wheel.byintent.dev/odds) · [Privacy and data](https://wheel.byintent.dev/privacy) · [Contact](mailto:byintentdev@gmail.com)
 
 ![A wheel with six lunch options](public/preview.png)
 
@@ -20,7 +20,7 @@ Both views edit the same wheel.
 Tap inside the wheel or press Space for a timed spin. Space leaves typing,
 dialogs and focused controls alone. To spin by hand, drag around the rim in
 either direction and release while moving. A faster flick spins longer, up to
-eight seconds. Pause before letting go to cancel.
+eight seconds. A hard flick can still add speed at that limit. Pause before letting go to cancel.
 
 The result stays in the center. Click the background to dismiss it, tap the
 wheel for another draw, or use × on the result to

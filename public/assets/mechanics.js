@@ -9,10 +9,11 @@ const tapDecay = 7.5
 // A flick sets the direction, speed and time budget. Fit whole revolutions
 // around the preselected arc, then solve the curve for the launch speed.
 export function handSpin(start, arc, velocity) {
-  const turnsPerSecond = Math.min(Math.abs(velocity) / 360, 5)
-  const seconds = 2.5 + 1.1 * turnsPerSecond
+  // Hard flicks can add speed even after the eight-second time limit.
+  const turnsPerSecond = Math.min(Math.abs(velocity) / 360, 6)
+  const seconds = Math.min(8, 2.5 + 1.1 * turnsPerSecond)
   // Give even a gentle flick room for a full turn and the arc to any field.
-  const speed = Math.hypot(turnsPerSecond, 1.5)
+  const speed = Math.hypot(turnsPerSecond * 1.1, 1.5)
   const budget = speed * seconds
   const turns = Math.max(1, Math.round(budget / 3 - arc / 360))
   const distance = turns + arc / 360

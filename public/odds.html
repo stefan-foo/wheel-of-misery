@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="light dark">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>How Wheel of Misery picks a name</title>
+  <meta name="description" content="See why the same name can come up twice, when duplicates change the odds and how to draw without repeats.">
+  <link rel="canonical" href="https://wheel.byintent.dev/odds">
+  <meta property="og:site_name" content="Wheel of Misery">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://wheel.byintent.dev/odds">
+  <meta property="og:title" content="How Wheel of Misery picks a name">
+  <meta property="og:description" content="What changes your chances on the wheel? See what happens when you repeat a name or copy the whole list.">
+  <meta property="og:image" content="https://wheel.byintent.dev/preview.png">
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="favicon-96.png" type="image/png" sizes="96x96">
+  <link rel="icon" href="mark.svg" type="image/svg+xml" sizes="any">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" id="dark-theme" href="assets/dark.css" media="(prefers-color-scheme: dark)">
+  <script type="module" src="assets/appearance.js"></script>
+</head>
+<body class="article-page">
+  <header>
+    <a href="./"><img src="wordmark.svg" alt="Wheel of Misery" width="265" height="46"></a>
+    <a href="./">Spin the wheel</a>
+  </header>
+  <article>
+    <h1>How Wheel of Misery picks a name</h1>
+    <p>Every slice has the same chance. A harder flick makes the wheel spin faster, but
+    it can't steer the pointer toward a name. Your browser picks a slice the moment you
+    let go, then the wheel slows to a stop on that slice.</p>
+
+    <h2>What changes the odds?</h2>
+    <p>Alex, Sam and Jo spin to see who does the dishes. Here's what happens when
+    you repeat one name or copy the whole list.</p>
+    <figure class="chances">
+      <figcaption>Alex's chance on the next spin</figcaption>
+      <div>
+        <span>One entry each</span><strong>1 in 3</strong>
+        <ol><li>Alex</li><li>Sam</li><li>Jo</li></ol>
+      </div>
+      <div>
+        <span>Alex entered twice</span><strong>2 in 4</strong>
+        <ol><li>Alex</li><li>Sam</li><li>Jo</li><li>Alex</li></ol>
+      </div>
+      <div>
+        <span>Original list at 2×</span><strong>2 in 6</strong>
+        <ol><li>Alex</li><li>Sam</li><li>Jo</li><li>Alex</li><li>Sam</li><li>Jo</li></ol>
+      </div>
+    </figure>
+    <p>With <strong>Copies</strong> set to 2×, everyone gets twice as many slices.
+    Alex still has a one-in-three chance. <strong>Shuffle</strong> just moves the slices around.</p>
+
+    <h2>Why did the same name come up twice?</h2>
+    <p>Each spin starts fresh. If Sam just came up and all three names stay on the wheel
+    once each, the chance of picking Sam again is still one in three.</p>
+    <p>To take turns without repeats, use the × on the result. It removes every copy of
+    that name. If two people share a name, give them distinct labels like Sam K and Sam R.</p>
+
+    <h2>How does the browser choose?</h2>
+    <p>The wheel draws a random number using <code>crypto.getRandomValues()</code>.
+    There are 4,294,967,296 possible 32-bit values. Divide them evenly among three
+    slices and there's one value left over. If the browser draws that value, the wheel
+    asks for another number. That way, no slice gets an extra chance.</p>
+    <p>You can check the <a href="https://github.com/stefan-foo/wheel-of-misery/blob/main/public/assets/wheel.js">selection code</a>
+    and the <a href="https://github.com/stefan-foo/wheel-of-misery/blob/main/tests/gestures.test.mjs">spin tests</a> on GitHub.</p>
+    <p><a href="./">Open Wheel of Misery</a></p>
+  </article>
+</body>
+</html>

@@ -5,13 +5,13 @@ const system = darkSheet.media
 
 export function setAppearance(mode) {
   darkSheet.media = mode === 'system' ? system : mode === 'dark' ? 'all' : 'not all'
-  // Carry a temporary choice into the privacy tab without writing to storage.
-  for (const link of document.querySelectorAll('a[href^="privacy.html"]')) {
-    link.setAttribute('href', mode === 'system' ? 'privacy.html' : 'privacy.html#' + mode)
+  // Carry a temporary choice into a new tab without writing to storage.
+  for (const link of document.querySelectorAll('a[href^="privacy.html"], a[href^="odds.html"]')) {
+    link.hash = mode === 'system' ? '' : mode
   }
 }
 
-if (document.body.classList.contains('privacy')) {
+if (document.body.classList.contains('article-page')) {
   const mode = location.hash.slice(1)
   if (mode === 'light' || mode === 'dark') {
     setAppearance(mode)

@@ -17,6 +17,23 @@ test('naziv sajta i glavna adresa se poklapaju u HTML-u, JSON-LD i mapi sajta', 
   assert.ok(file('robots.txt').includes('Sitemap: ' + site.url + 'sitemap.xml'))
 })
 
+test('naziv i opis su usklađeni u pretrazi i pri deljenju', () => {
+  const title = home.match(/<title>([^<]+)<\/title>/)[1]
+  const description = home.match(/<meta name="description" content="([^"]+)"/)[1]
+  assert.ok(home.includes('<meta property="og:title" content="' + title + '">'))
+  assert.ok(home.includes('<meta property="og:description" content="' + description + '">'))
+  assert.ok(home.includes('<h1><img src="wordmark.svg" alt="Wheel of Misery"'))
+})
+
+test('primeri verovatnoće su povezani sa točkom i dostupni u mapi sajta', () => {
+  const odds = file('odds.html').toString()
+  const url = 'https://wheel.byintent.dev/odds'
+  assert.ok(home.includes('href="odds.html" target="_blank"'))
+  assert.ok(odds.includes('<link rel="canonical" href="' + url + '">'))
+  assert.ok(odds.includes('<a href="./">Open Wheel of Misery</a>'))
+  assert.ok(file('sitemap.xml').includes('<loc>' + url + '</loc>'))
+})
+
 test('PNG ikone imaju deklarisane dimenzije za pretragu i početni ekran', () => {
   const icons = JSON.parse(file('site.webmanifest')).icons
   const links = home.matchAll(/<link rel="(?:icon|apple-touch-icon)" href="([^"]+\.png)"[^>]*sizes="(\d+x\d+)"/g)
