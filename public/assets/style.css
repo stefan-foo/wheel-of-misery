@@ -59,10 +59,10 @@ header img { display: block; width: clamp(178px, 54vw, 243px); height: auto }
 nav button, .tools button, .close[aria-label] { width: 44px; border-radius: 50% }
 nav svg { width: 23px; height: 23px }
 nav { gap: 6px }
-#order-tools { position: relative }
-#shuffle { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none }
+.reset-tools { position: relative }
+.reset-tools > button { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none }
 #shuffle.shuffled, #shuffle[aria-expanded="true"] { background: #ffda68; color: #2c3143 }
-#reset-order {
+.tools .reset-action {
   position: absolute;
   z-index: 3;
   right: 0;
@@ -169,7 +169,7 @@ canvas { width: 100%; inset: 0; will-change: transform; border-radius: 50% }
 #remove svg { width: 28px; height: 28px; padding: 3px; border-radius: 50%; background: #ffffff80 }
 #remove:hover svg { background: var(--sheet) }
 #remove:focus-visible { outline-offset: -5px }
-.row.selected { background: color-mix(in srgb, var(--choice) 55%, white); border-radius: 8px; border-color: transparent; padding-left: 8px }
+.row.selected { background: color-mix(in srgb, var(--choice) 55%, white); border-radius: 8px; border-color: transparent }
 .row.selected textarea { font-weight: 750 }
 .row.selected + .row, #rows:has(.row.selected:last-child) + .bottom { border-top-color: transparent }
 .wheel:not(.ready) { visibility: hidden }
@@ -237,7 +237,7 @@ textarea::placeholder { color: var(--quiet); font-weight: 400 }
 .stepper, .chance { display: none }
 .advanced .row {
   display: grid;
-  grid-template-columns: 21px minmax(0, 1fr) 104px 47px 38px;
+  grid-template-columns: 24px minmax(0, 1fr) 104px 47px 38px;
   gap: 5px;
   font-variant-numeric: tabular-nums;
 }
@@ -257,12 +257,11 @@ textarea::placeholder { color: var(--quiet); font-weight: 400 }
 .stepper button { min-height: 38px; font-size: 1.22rem; color: var(--action); font-weight: 500; outline-offset: -3px }
 .stepper button:disabled { color: var(--quiet); opacity: .45 }
 .advanced .chance { display: block; text-align: right; font-size: .88rem; font-weight: 550; color: var(--quiet) }
-.advanced .selected { padding-left: 0 }
-.advanced .selected i { margin-left: 4px }
-.advanced .row:only-child:has(textarea:placeholder-shown) { display: flex }
+.row.selected i { position: relative; left: 4px }
+.advanced .row:only-child:has(textarea:placeholder-shown) { display: flex; gap: 14px }
 .advanced .row:only-child:has(textarea:placeholder-shown) :is(.stepper, .chance) { display: none }
 #advanced { position: relative }
-#advanced[aria-pressed="true"] { color: var(--action); background: color-mix(in srgb, var(--action) 10%, var(--sheet)) }
+#advanced[aria-pressed="true"], #advanced[aria-expanded="true"] { color: var(--action); background: color-mix(in srgb, var(--action) 10%, var(--sheet)) }
 #advanced.weighted[aria-pressed="false"]::after {
   content: "";
   position: absolute;
@@ -395,7 +394,7 @@ dialog .close[aria-label] { position: absolute; right: 8px; top: 15px; width: 44
   .tools button { width: 40px }
   .copies { font-size: .81rem; gap: 5px }
   #add { font-size: .85rem; gap: 4px }
-  .advanced .row { grid-template-columns: 20px minmax(0, 1fr) 94px 43px 34px; gap: 4px }
+  .advanced .row { grid-template-columns: 25px minmax(0, 1fr) 94px 43px 34px; gap: 4px }
   .advanced .chance { font-size: .81rem }
   .advanced .remove-row { width: 38px }
   select { padding-left: 7px; padding-right: 24px }

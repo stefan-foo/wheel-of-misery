@@ -118,15 +118,19 @@
             <button id="editor-mode" aria-controls="rows" aria-label="Switch to text editor" title="Switch to text editor">
               <svg aria-hidden="true"><use href="#text-lines"/></svg>
             </button>
-            <button id="advanced" aria-pressed="false" aria-controls="rows" aria-label="Advanced options" title="Advanced options">
-              <svg aria-hidden="true"><use href="#odds"/></svg>
-            </button>
-            <div id="order-tools">
+            <div class="reset-tools">
+              <button id="advanced" aria-pressed="false" aria-label="Advanced options" title="Advanced options"
+                aria-expanded="false" aria-controls="rows reset-counts" aria-keyshortcuts="ArrowDown Shift+F10">
+                <svg aria-hidden="true"><use href="#odds"/></svg>
+              </button>
+              <button id="reset-counts" class="reset-action" hidden>Reset counts</button>
+            </div>
+            <div class="reset-tools">
               <button id="shuffle" aria-label="Shuffle segments" title="Shuffle segments"
                 aria-expanded="false" aria-controls="reset-order" aria-keyshortcuts="ArrowDown Shift+F10">
                 <svg><use href="#mix"/></svg>
               </button>
-              <button id="reset-order" hidden>Reset order</button>
+              <button id="reset-order" class="reset-action" hidden>Reset order</button>
             </div>
             <button id="clear" aria-label="Clear all options" title="Clear all options"><svg><use href="#trash"/></svg></button>
           </div>

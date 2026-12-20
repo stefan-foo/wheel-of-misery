@@ -57,6 +57,86 @@ export class WheelDrag {
   }
 }
 
+// A hold offers a secondary action. Releasing it must not also activate the button.
+export function bindResetAction(button, action, activate, reset) {
+  let press
+  let suppressClick = false
+
+  function endPress() {
+    clearTimeout(press?.timer)
+    press = undefined
+  }
+
+  function hideReset() {
+    if (!press && action.hidden) return
+    if (press) suppressClick = true
+    endPress()
+    action.hidden = true
+    button.setAttribute('aria-expanded', 'false')
+  }
+
+  function revealReset() {
+    endPress()
+    suppressClick = true
+    action.hidden = false
+    button.setAttribute('aria-expanded', 'true')
+  }
+
+  button.onpointerdown = event => {
+    if (button.disabled || !event.isPrimary || event.button !== 0) return
+    hideReset()
+    suppressClick = false
+    button.setPointerCapture(event.pointerId)
+    press = {
+      id: event.pointerId, x: event.clientX, y: event.clientY,
+      timer: setTimeout(revealReset, 500)
+    }
+  }
+  button.onpointermove = event => {
+    if (press?.id !== event.pointerId) return
+    if (Math.hypot(event.clientX - press.x, event.clientY - press.y) > 12) hideReset()
+  }
+  button.onpointerup = event => {
+    if (press?.id === event.pointerId) endPress()
+  }
+  button.onpointercancel = hideReset
+  button.onlostpointercapture = event => {
+    if (press?.id === event.pointerId) hideReset()
+  }
+  button.oncontextmenu = event => {
+    event.preventDefault()
+    if (!button.disabled && event.pointerType !== 'touch') revealReset()
+  }
+  button.onclick = event => {
+    if (suppressClick && event.detail > 0) return
+    hideReset()
+    activate()
+  }
+  button.onkeydown = event => {
+    if (event.key === 'ArrowDown' || event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) {
+      event.preventDefault()
+      revealReset()
+      action.focus()
+    }
+  }
+  action.onclick = () => {
+    hideReset()
+    reset()
+    button.focus({ preventScroll: true })
+  }
+  button.ownerDocument.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || (action.hidden && !press)) return
+    hideReset()
+    button.focus({ preventScroll: true })
+  })
+  function dismissOutside(event) {
+    if (!button.parentElement.contains(event.target)) hideReset()
+  }
+  button.ownerDocument.addEventListener('pointerdown', dismissOutside)
+  button.ownerDocument.addEventListener('focusin', dismissOutside)
+  button.ownerDocument.defaultView.addEventListener('blur', hideReset)
+}
+
 export function bindWheel(button, { spin, turn, cancel }) {
   let drag
 

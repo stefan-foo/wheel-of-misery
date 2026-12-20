@@ -1,8 +1,48 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { WheelDrag } from '../public/assets/gestures.js'
+import { bindResetAction, WheelDrag } from '../public/assets/gestures.js'
 import { landingArc, fieldAt } from '../public/assets/wheel.js'
 import { advance, angleAt, impacts, handSpin } from '../public/assets/mechanics.js'
+
+test('kratak pritisak aktivira dugme, držanje samo nudi resetovanje', t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const calls = []
+  const button = {
+    ownerDocument: Object.assign(new EventTarget(), { defaultView: new EventTarget() }),
+    setPointerCapture() {},
+    setAttribute(name, value) { this[name] = value },
+    focus() {}
+  }
+  const action = { hidden: true }
+  bindResetAction(button, action, () => calls.push('tap'), () => calls.push('reset'))
+  const pointer = { isPrimary: true, button: 0, pointerId: 1, clientX: 5, clientY: 5 }
+  function release() {
+    button.onpointerup(pointer)
+    button.onlostpointercapture(pointer)
+    button.onclick({ detail: 1 })
+  }
+  button.onpointerdown(pointer)
+  t.mock.timers.tick(499)
+  release()
+  assert.deepEqual(calls, ['tap'])
+  button.onpointerdown(pointer)
+  t.mock.timers.tick(500)
+  release()
+  assert.equal(action.hidden, false)
+  assert.equal(button['aria-expanded'], 'true')
+  assert.deepEqual(calls, ['tap'])
+  action.onclick()
+  assert.equal(action.hidden, true)
+  assert.equal(button['aria-expanded'], 'false')
+  assert.deepEqual(calls, ['tap', 'reset'])
+
+  button.onpointerdown(pointer)
+  button.onpointermove({ ...pointer, clientX: 20 })
+  t.mock.timers.tick(600)
+  release()
+  assert.equal(action.hidden, true)
+  assert.deepEqual(calls, ['tap', 'reset'])
+})
 
 const bounds = { left: 0, top: 0, width: 400, height: 400 }
 function point(degrees, timeStamp, radius = 160) {

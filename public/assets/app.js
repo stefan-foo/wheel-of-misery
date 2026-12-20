@@ -1,6 +1,6 @@
 import { defaultDuration, durations, repetitions, segments, landingArc, stopAngle, randomIndex,
   chance, parseCount, maxCount, maxExtra, removeName, optionLines, editLines, rememberGroup, groupPreviews, storageKey, sessionFrom, maxLength, maxRows } from './wheel.js'
-import { bindWheel } from './gestures.js'
+import { bindResetAction, bindWheel } from './gestures.js'
 import { advance, angleAt, impacts, deflection, handSpin, pegCount, impactStrength } from './mechanics.js'
 import { setSound, toggleSound, startSound, playImpact, playImpacts } from './sound.js'
 import { setAppearance } from './appearance.js'
@@ -15,8 +15,6 @@ const disc = byId('disc')
 const go = byId('go')
 const copies = byId('copies')
 const shuffle = byId('shuffle')
-const resetOrder = byId('reset-order')
-const orderTools = byId('order-tools')
 const seconds = byId('seconds')
 const remember = byId('remember')
 const warning = byId('warning')
@@ -466,11 +464,15 @@ textField.onkeydown = event => {
   if (!event.isComposing && event.key === 'Escape') stopEditing()
 }
 
+function displayCounts() {
+  rows.classList.toggle('advanced', !textMode && showCounts)
+  advanced.setAttribute('aria-pressed', String(!textMode && showCounts))
+}
+
 function renderEditor() {
   limit.textContent = ''
   byId('add').hidden = textMode
-  rows.classList.toggle('advanced', !textMode && showCounts)
-  advanced.setAttribute('aria-pressed', String(!textMode && showCounts))
+  displayCounts()
   editorMode.title = textMode ? 'Switch to individual rows' : 'Switch to text editor'
   editorMode.setAttribute('aria-label', editorMode.title)
   editorMode.querySelector('use').setAttribute('href', textMode ? '#list-rows' : '#text-lines')
@@ -496,8 +498,12 @@ function showRows(focusIndex) {
 
 function switchEditor(text, counts) {
   stopEditing()
-  textMode = text
   showCounts = counts
+  if (text === textMode) {
+    displayCounts()
+    return
+  }
+  textMode = text
   renderEditor()
   if (!textMode) {
     refreshRows()
@@ -507,7 +513,18 @@ function switchEditor(text, counts) {
 }
 
 editorMode.onclick = () => switchEditor(!textMode, showCounts)
-advanced.onclick = () => switchEditor(false, textMode || !showCounts)
+bindResetAction(advanced, byId('reset-counts'), () => switchEditor(false, textMode || !showCounts), resetCounts)
+
+function resetCounts() {
+  if (values.some(row => row.count !== 1)) {
+    dismissUndo()
+    editedGroup()
+    for (const row of values) row.count = 1
+    update()
+    save()
+  }
+  byId('announcement').textContent = 'All counts reset to 1'
+}
 
 byId('add').onclick = () => {
   insertEmpty(values.at(-1).text.trim() ? values.length : values.length - 1)
@@ -530,87 +547,13 @@ function replaceOptions(list, focusIndex) {
 }
 function setOrderMode(mix) {
   dismissUndo()
-  hideReset()
   shuffled = mix
   order = []
   update()
   byId('announcement').textContent = mix ? 'Segments shuffled' : 'Order reset'
 }
 
-let press
-let suppressClick = false
-
-function endPress() {
-  clearTimeout(press?.timer)
-  press = undefined
-}
-
-function hideReset() {
-  if (!press && resetOrder.hidden) return
-  if (press) suppressClick = true
-  endPress()
-  resetOrder.hidden = true
-  shuffle.setAttribute('aria-expanded', 'false')
-}
-
-function revealReset() {
-  endPress()
-  suppressClick = true
-  resetOrder.hidden = false
-  shuffle.setAttribute('aria-expanded', 'true')
-}
-
-shuffle.onpointerdown = event => {
-  if (shuffle.disabled || !event.isPrimary || event.button !== 0) return
-  hideReset()
-  suppressClick = false
-  shuffle.setPointerCapture(event.pointerId)
-  press = {
-    id: event.pointerId, x: event.clientX, y: event.clientY,
-    timer: setTimeout(revealReset, 500)
-  }
-}
-shuffle.onpointermove = event => {
-  if (press?.id !== event.pointerId) return
-  if (Math.hypot(event.clientX - press.x, event.clientY - press.y) > 12) hideReset()
-}
-shuffle.onpointerup = event => {
-  if (press?.id === event.pointerId) endPress()
-}
-shuffle.onpointercancel = hideReset
-shuffle.onlostpointercapture = event => {
-  if (press?.id === event.pointerId) hideReset()
-}
-shuffle.oncontextmenu = event => {
-  event.preventDefault()
-  if (!shuffle.disabled && event.pointerType !== 'touch') revealReset()
-}
-shuffle.onclick = event => {
-  if (suppressClick && event.detail > 0) return
-  setOrderMode(true)
-}
-shuffle.onkeydown = event => {
-  if (event.key === 'ArrowDown' || event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) {
-    event.preventDefault()
-    revealReset()
-    resetOrder.focus()
-  }
-}
-resetOrder.onclick = () => {
-  setOrderMode(false)
-  shuffle.focus({ preventScroll: true })
-}
-document.addEventListener('keydown', event => {
-  if (event.key !== 'Escape' || (resetOrder.hidden && !press)) return
-  hideReset()
-  shuffle.focus({ preventScroll: true })
-})
-function dismissOutside(event) {
-  if (!orderTools.contains(event.target)) hideReset()
-}
-document.addEventListener('pointerdown', dismissOutside)
-document.addEventListener('focusin', dismissOutside)
-window.addEventListener('blur', hideReset)
+bindResetAction(shuffle, byId('reset-order'), () => setOrderMode(true), () => setOrderMode(false))
 
 copies.onchange = () => {
   dismissUndo()

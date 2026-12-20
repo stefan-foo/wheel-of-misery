@@ -33,8 +33,9 @@ The wheel supports up to 200 rows of 120 characters each.
   Tap a count to type it or use − and +. Counts range from 1 to 99, with
   up to 200 extra slices across the list before Copies.
   A count of 2 against 1 gives that row a 66.7% chance. Hiding the controls
-  keeps the counts. Only pressing **Advanced** opens the controls. Reloading
-  the page starts with them hidden. Text view still shows one line per option.
+  keeps the counts. Hold **%** or press ↓ while it has focus, then choose
+  **Reset counts** to set every row to 1 without changing Copies.
+  Reloading hides the controls. Text view still shows one line per option.
 - **Copies** repeats the whole list in order. At 2×, A, B, C becomes A, B, C, A, B, C.
   Enter one option on multiple rows to give it more chances.
 - **Shuffle** randomizes the segments without changing your list. Spins keep
