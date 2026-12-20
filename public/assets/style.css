@@ -237,7 +237,7 @@ textarea::placeholder { color: var(--quiet); font-weight: 400 }
 .stepper, .chance { display: none }
 .advanced .row {
   display: grid;
-  grid-template-columns: 21px minmax(0, 1fr) 104px 55px 38px;
+  grid-template-columns: 21px minmax(0, 1fr) 104px 47px 38px;
   gap: 5px;
   font-variant-numeric: tabular-nums;
 }
@@ -395,7 +395,7 @@ dialog .close[aria-label] { position: absolute; right: 8px; top: 15px; width: 44
   .tools button { width: 40px }
   .copies { font-size: .81rem; gap: 5px }
   #add { font-size: .85rem; gap: 4px }
-  .advanced .row { grid-template-columns: 20px minmax(0, 1fr) 94px 48px 34px; gap: 4px }
+  .advanced .row { grid-template-columns: 20px minmax(0, 1fr) 94px 43px 34px; gap: 4px }
   .advanced .chance { font-size: .81rem }
   .advanced .remove-row { width: 38px }
   select { padding-left: 7px; padding-right: 24px }
