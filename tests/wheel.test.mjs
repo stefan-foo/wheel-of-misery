@@ -1,7 +1,7 @@
 import { advance, angleAt, pegCount, impacts, deflection, strike } from '../public/assets/mechanics.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { defaultDuration, durations, repetitions, fieldAt, stopAngle, segments, removeName, optionLines, editLines, randomIndex, validSession, sessionFrom } from '../public/assets/wheel.js'
+import { defaultDuration, durations, repetitions, fieldAt, stopAngle, chance, segments, removeName, rememberGroup, groupPreviews, optionLines, editLines, randomIndex, validSession, sessionFrom } from '../public/assets/wheel.js'
 
 test('svaka neprazna linija je zasebna opcija, uključujući ponovljene', () => {
   assert.deepEqual(optionLines('A\r\n \t\r\nB\n\nA\rC\n'), ['A', 'B', 'A', 'C'])
@@ -45,11 +45,11 @@ test('izbor odbacuje višak pre deljenja sa ostatkom', t => {
 
 test('kopije ponavljaju celu listu redom bez nasumičnog izbora', t => {
   t.mock.method(crypto, 'getRandomValues', () => assert.fail('Neočekivano mešanje'))
-  assert.deepEqual(segments(3, 2), [0, 1, 2, 0, 1, 2])
+  assert.deepEqual(segments([1, 1, 1], 2), [0, 1, 2, 0, 1, 2])
   for (const size of [0, 1, 2, 6, 77, 200]) {
     const list = Array.from({ length: size }, (_, i) => i)
     for (const copies of repetitions) {
-      assert.deepEqual(segments(size, copies), Array(copies).fill(list).flat())
+      assert.deepEqual(segments(Array(size).fill(1), copies), Array(copies).fill(list).flat())
     }
   }
 })
@@ -57,10 +57,10 @@ test('kopije ponavljaju celu listu redom bez nasumičnog izbora', t => {
 test('izričito mešanje obuhvata sva polja ponovljene liste', t => {
   const samples = [1, 2, 0, 2, 0]
   t.mock.method(crypto, 'getRandomValues', buffer => { buffer[0] = samples.shift() })
-  const order = segments(3, 2, true)
+  const order = segments([1, 1, 1], 2, true)
   assert.deepEqual(order, [2, 0, 1, 0, 2, 1])
   assert.equal(samples.length, 0)
-  assert.deepEqual(segments(3, 2), [0, 1, 2, 0, 1, 2])
+  assert.deepEqual(segments([1, 1, 1], 2), [0, 1, 2, 0, 1, 2])
 })
 
 test('pokazivač ostaje iznad izabranog polja i pri uzastopnim izvlačenjima', () => {
@@ -100,6 +100,97 @@ test('poništavanje čuva raspored i izmene preostalih redova', () => {
   assert.equal(remaining[1], before[3])
   remaining[0].text = 'Edited'
   assert.deepEqual(before.map(row => row.text), ['A', 'Edited', 'a', 'C'])
+})
+
+test('grupe se prepoznaju bez obzira na redosled, ali se čuva broj ponavljanja', () => {
+  const first = { rows: ['Moki', 'Stefan', 'Žika'] }
+  const reordered = { rows: ['stefan', 'Z\u030cika', 'MOKI'] }
+  const distinct = { rows: ['Moki', 'Stefan', 'Lena'] }
+  let groups = rememberGroup([], first)
+  groups = rememberGroup(groups, distinct)
+  assert.deepEqual(groupPreviews(groups), [['Moki', 'Lena'], ['Moki', 'Žika']])
+  const unrelated = { rows: ['Žika', 'Lena'] }
+  assert.deepEqual(groupPreviews([...groups, unrelated]).slice(0, 2), [['Moki', 'Lena'], ['Moki', 'Žika']])
+  groups = rememberGroup(groups, reordered)
+  assert.deepEqual(groups, [reordered, distinct])
+  const repeated = { rows: ['Moki', 'Moki', 'Stefan', 'Žika'] }
+  assert.deepEqual(rememberGroup(groups, repeated), [repeated, reordered, distinct])
+  assert.equal(rememberGroup([{ rows: ['a,b', 'c'] }], { rows: ['a', 'b,c'] }).length, 2)
+})
+
+test('najstarije grupe se uklanjaju cele do granice od 10 grupa i 300 unosa', () => {
+  let groups = []
+  for (let i = 0; i < 12; i++) groups = rememberGroup(groups, { rows: ['A', String(i)] })
+  assert.equal(groups.length, 10)
+  assert.equal(groups.at(-1).rows[1], '2')
+  groups = rememberGroup(groups, { rows: Array(100).fill('X') })
+  groups = rememberGroup(groups, { rows: Array(200).fill('Y') })
+  assert.deepEqual(groups.map(group => group.rows.length), [200, 100])
+  assert.deepEqual(rememberGroup(groups, { rows: ['A', 'B'] }).map(group => group.rows.length), [2, 200])
+})
+
+test('stari zapis ostaje čitljiv, zvuk i grupe se učitavaju bez ishoda', () => {
+  const old = { agreed: true, rows: ['A', 'B'], copies: 3, seconds: 5 }
+  assert.deepEqual(sessionFrom(JSON.stringify(old)), old)
+  const data = { ...old, muted: true, shortened: true, groups: [{ rows: ['B', 'C', 'A'] }] }
+  assert.deepEqual(sessionFrom(JSON.stringify({ ...data, recent: ['C'], undo: {} })), data)
+  for (const bad of [
+    { muted: 1 }, { shortened: 'true' }, { groups: null }, { groups: [[]] },
+    { groups: [{ rows: ['X'] }] }, { groups: [{ rows: ['A', ' '] }] }, { groups: [{ rows: ['A', 'B\nC'] }] },
+    { groups: [{ rows: ['A', 'B'] }, { rows: ['b', 'a'] }] },
+    { groups: [{ rows: Array(200).fill('A') }, { rows: Array(101).fill('B') }] },
+    { groups: Array.from({ length: 11 }, (_, i) => ({ rows: ['X', String(i)] })) },
+    { groups: [{ rows: ['A', 'B'], recent: ['B'] }] }
+  ]) assert.throws(() => sessionFrom(JSON.stringify({ ...data, ...bad })), TypeError)
+})
+
+test('pojedinačni brojevi određuju procente, a kopije i mešanje čuvaju odnos', () => {
+  assert.deepEqual(segments([2, 1], 2), [0, 0, 1, 0, 0, 1])
+  assert.deepEqual([2, 1].map(n => chance(n, 3)), ['66.7%', '33.3%'])
+  assert.equal(chance(2, 4), '50%')
+  assert.equal(chance(1, 400), '0.25%')
+  for (const counts of [[2, 1], [1, 1, 2], [99, 99, 5, ...Array(197).fill(1)]]) {
+    for (const copies of repetitions) {
+      for (const mix of [false, true]) {
+        const order = segments(counts, copies, mix)
+        const actual = Array(counts.length).fill(0)
+        order.forEach(index => actual[index]++)
+        assert.deepEqual(actual, counts.map(n => n * copies))
+        for (const [i, n] of actual.entries()) {
+          assert.equal(chance(n, order.length), chance(counts[i], order.length / copies))
+        }
+      }
+    }
+  }
+})
+
+test('unos po linijama čuva brojeve pri premeštanju, dodavanju i promeni teksta', () => {
+  const create = text => ({ text, count: 1 })
+  let rows = [{ text: 'A', count: 3 }, { text: 'B', count: 1 }, { text: 'A', count: 2 }]
+  rows = editLines(rows, ['A', 'A', 'B'], create)
+  assert.deepEqual(rows.map(r => r.count), [3, 2, 1])
+  rows = editLines(rows, ['A', 'C', 'A', 'B'], create)
+  assert.deepEqual(rows.map(r => r.count), [3, 1, 2, 1])
+  rows = editLines(rows, ['Alex', 'C', 'A', 'B'], create)
+  assert.deepEqual(rows.map(r => r.count), [3, 1, 2, 1])
+  assert.deepEqual(editLines(rows, [], create), [create('')])
+})
+
+test('grupe razlikuju broj uz svaku opciju, ali ne i raspored', () => {
+  const group = { rows: ['A', 'B', 'C'], counts: [1, 1, 2] }
+  const changed = { ...group, counts: [1, 1, 3] }
+  const reversed = { rows: ['C', 'B', 'A'], counts: [2, 1, 1] }
+  const groups = rememberGroup([changed, group], reversed)
+  assert.deepEqual(groups, [reversed, changed])
+  assert.deepEqual(groupPreviews(groups), [['C ×2', 'B'], ['A', 'C ×3']])
+  assert.equal(rememberGroup([{ rows: group.rows }], { ...group, counts: [1, 1, 1] }).length, 1)
+  const data = { agreed: true, ...group, groups, muted: true, copies: 5, seconds: 8 }
+  assert.deepEqual(sessionFrom(JSON.stringify(data)), data)
+  for (const counts of [null, [], [1, 2], [1, 2, 3, 4], [1, 1, 0], [1, -2, 1],
+    [2.1, 1, 1], [100, 1, 1], [99, 99, 6], ['3', 1, 1]]) {
+    assert.equal(validSession({ ...data, counts }), false)
+    assert.equal(validSession({ ...data, groups: [{ ...group, counts }] }), false)
+  }
 })
 
 test('pamćenje zahteva pristanak i celovite podatke', () => {
@@ -204,7 +295,7 @@ test('svih šest mogućih izbora indeksa za tri polja daju različite rasporede'
   for (let i = 0; i < 3; i++) {
     for (let j = 0; j < 2; j++) {
       samples = [i, j]
-      orders.add(segments(3, 1, true).join())
+      orders.add(segments([1, 1, 1], 1, true).join())
     }
   }
   assert.equal(orders.size, 6)

@@ -194,7 +194,7 @@ select {
 .line { justify-content: space-between; gap: 10px }
 h2 { font-size: 1.5rem; letter-spacing: -.035em; font-weight: 750 }
 #count { color: var(--quiet); font-size: 1rem; font-weight: 500; letter-spacing: normal; vertical-align: 2px; margin-left: 3px }
-#forget { color: var(--quiet) }
+#forget, #clear-groups { color: var(--error); margin-top: 8px }
 #rows {
   margin: 10px -6px 0;
   padding-inline: 6px;
@@ -219,14 +219,50 @@ h2 { font-size: 1.5rem; letter-spacing: -.035em; font-weight: 750 }
   max-height: min(45svh, 300px);
   scrollbar-width: thin;
 }
-#rows:has(#option-lines) + .bottom { justify-content: flex-end; border-top: 0 }
+#rows:has(#option-lines) + .bottom { border-top: 0 }
 .row { min-height: 47px; gap: 14px; border-top: 1px solid var(--line) }
 .row i { width: 15px; height: 15px; border: 1.4px solid var(--quiet); border-radius: 50%; flex: none }
 .row textarea { min-width: 0; flex: 1; height: 43px; line-height: 43px; resize: none; overflow: hidden; font-size: 1.0625rem; font-weight: 550 }
 .row textarea:focus-visible { outline: 0; box-shadow: inset 0 -2px var(--action) }
 textarea::placeholder { color: var(--quiet); font-weight: 400 }
-.row button { width: 44px; margin-right: -6px; color: var(--quiet); border-radius: 50% }
+.row .remove-row { width: 44px; margin-right: -6px; color: var(--quiet); border-radius: 50% }
 .row svg { width: 18px }
+.stepper, .chance { display: none }
+.advanced .row {
+  display: grid;
+  grid-template-columns: 21px minmax(0, 1fr) 104px 55px 38px;
+  gap: 5px;
+  font-variant-numeric: tabular-nums;
+}
+.advanced .stepper {
+  display: grid;
+  grid-template-columns: 1fr 24px 1fr;
+  align-items: center;
+  text-align: center;
+  font-weight: 650;
+  font-size: .91rem;
+  background: color-mix(in srgb, var(--ink) 6%, var(--sheet));
+  border-radius: 10px;
+}
+.stepper button { min-height: 38px; font-size: 1.22rem; color: var(--action); font-weight: 500; outline-offset: -3px }
+.stepper button:disabled { color: var(--quiet); opacity: .45 }
+.advanced .chance { display: block; text-align: right; font-size: .88rem; font-weight: 550; color: var(--quiet) }
+.advanced .selected { padding-left: 0 }
+.advanced .selected i { margin-left: 4px }
+.advanced .row:only-child:has(textarea:placeholder-shown) { display: flex }
+.advanced .row:only-child:has(textarea:placeholder-shown) :is(.stepper, .chance) { display: none }
+#advanced { position: relative; padding-inline: 9px; color: var(--quiet); font-size: .88rem }
+#advanced[aria-pressed="true"] { color: var(--action); background: color-mix(in srgb, var(--action) 10%, var(--sheet)) }
+#advanced.weighted[aria-pressed="false"]::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 10px;
+  width: 6px;
+  height: 6px;
+  background: var(--action);
+  border-radius: 50%;
+}
 .bottom { padding-top: 10px; border-top: 1px solid var(--line) }
 #add { gap: 6px }
 #add svg { width: 18px; stroke-width: 2.4 }
@@ -294,9 +330,24 @@ dialog .close[aria-label] { position: absolute; right: 8px; top: 15px; width: 44
 #consent button { flex: 1; border: 1px solid var(--edge); background: var(--paper) }
 #consent button:hover { border-color: var(--action) }
 #records-title { padding-right: 30px }
-#recent { padding-left: 24px }
-#recent li { border-bottom: 1px solid var(--line); padding: 10px 0; font-weight: 600; overflow-wrap: anywhere }
-#empty, #confirm p { margin: 12px 0 }
+#records .scope { margin: 14px 0 4px; font-size: .85rem; color: var(--quiet) }
+.history-switch { display: flex; margin-top: 16px; padding: 3px; background: var(--paper); border-radius: 12px }
+.history-switch button { flex: 1; color: var(--quiet) }
+.history-switch [aria-pressed="true"] { color: var(--ink); background: var(--sheet); box-shadow: 0 1px 4px #18192024, inset 0 0 0 1px var(--line) }
+#groups, #recent { max-height: min(46dvh, 380px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; margin: 0 }
+#groups:empty, #recent:empty { display: none }
+#groups { list-style: none; padding: 0 }
+#groups li { display: flex; align-items: center; border-bottom: 1px solid var(--line) }
+#groups button { outline-offset: -3px }
+.load-group { flex: 1; min-width: 0; justify-content: space-between; min-height: 50px; text-align: left; padding-inline: 4px 8px }
+.load-group bdi { white-space: nowrap; text-overflow: ellipsis; overflow: hidden }
+.load-group span { font-size: .82rem; color: var(--quiet); font-weight: 500; font-variant-numeric: tabular-nums }
+.delete-group { width: 44px; flex: none; color: var(--quiet) }
+.delete-group svg { width: 17px }
+#recent { padding-left: 32px; outline-offset: -3px }
+#recent li::marker { color: var(--quiet); font-size: .83rem; font-weight: 400 }
+#recent li { border-bottom: 1px solid var(--line); padding: 10px 0 10px 6px; font-weight: 600; overflow-wrap: anywhere }
+#empty, #no-groups, #confirm p { margin: 12px 0 }
 #confirm button { display: inline-flex; width: 46%; min-height: 46px; padding: 0 }
 [hidden] { display: none !important }
 @media (hover:hover) {
@@ -305,7 +356,8 @@ dialog .close[aria-label] { position: absolute; right: 8px; top: 15px; width: 44
   .select:hover, nav button:hover, .tools button:hover { background: color-mix(in srgb, var(--ink) 7%, var(--sheet)) }
   .wheel:not(:disabled):hover { color: var(--ink) }
   .wheel:not(:disabled):hover .hub { scale: 1.06 }
-  .row button:not(:disabled):hover { color: var(--error); background: color-mix(in srgb, var(--error) 10%, var(--sheet)) }
+  .stepper button:enabled:hover, #advanced:hover { background: color-mix(in srgb, var(--action) 12%, var(--sheet)) }
+  .row .remove-row:not(:disabled):hover { color: var(--error); background: color-mix(in srgb, var(--error) 10%, var(--sheet)) }
 }
 @media (max-width: 960px) {
   body { padding-inline: 3.5vw }
@@ -332,8 +384,16 @@ dialog .close[aria-label] { position: absolute; right: 8px; top: 15px; width: 44
   .tools button { width: 40px }
   .copies { font-size: .81rem; gap: 5px }
   #add { font-size: .85rem; gap: 4px }
+  #advanced { font-size: .83rem; padding-inline: 7px }
+  .advanced .row { grid-template-columns: 20px minmax(0, 1fr) 94px 48px 34px; gap: 4px }
+  .advanced .chance { font-size: .81rem }
+  .advanced .remove-row { width: 38px }
   select { padding-left: 7px; padding-right: 24px }
   .select svg { right: 5px }
+}
+@media (max-width: 349px) {
+  #add { width: 44px }
+  #add span { display: none }
 }
 #status, #limit { font-size: .87rem; color: var(--quiet); margin-top: 0 }
 #limit { color: var(--error) }

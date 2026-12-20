@@ -29,6 +29,10 @@ surrounding spaces. The popup at the bottom shows the removed option. Select
 **Undo** to restore the rows and their segments.
 The wheel supports up to 200 rows of 120 characters each.
 
+- **Advanced** shows each row's count and chance. Use − and + to adjust a count
+  from 1 to 99, with up to 200 extra slices across the list before Copies.
+  A count of 2 against 1 gives that row a 66.7% chance. Hiding the controls
+  keeps the counts. Text view still shows one line per option.
 - **Copies** repeats the whole list in order. At 2×, A, B, C becomes A, B, C, A, B, C.
   Enter one option on multiple rows to give it more chances.
 - **Shuffle** randomizes the segments without changing your list. Spins keep
@@ -40,7 +44,7 @@ The wheel supports up to 200 rows of 120 characters each.
 - **Tap duration** in Settings applies to taps and keyboard spins. The default is eight
   seconds, with a quick start and a gradual stop. With reduced motion enabled,
   the result appears immediately without clicks.
-- **Sound** is on by default. Mute it for this visit with the speaker icon.
+- **Sound** is on by default. The speaker icon toggles mute. Remember saves that choice.
   The app generates each click when a peg hits the pointer.
 
 ## How the draw works
@@ -57,11 +61,21 @@ and previous draws have no effect on the choice. Consecutive results can match.
 ## Privacy
 
 Saving is off by default. Choose **Allow** on the first visit or turn on
-**Remember on this device** in Settings to keep the current options,
-editor view, copies, spin duration and appearance in `localStorage` without an expiration date. Turn it
+**Remember on this device** in Settings to keep the current options, counts,
+editor view, copies, spin duration, sound, appearance and recent groups in `localStorage` without an expiration date. Turn it
 off to delete the saved record. **No thanks** leaves storage untouched, so the
-prompt returns on the next visit. History holds up to five draws in memory and
-starts empty on every reload. Undo also stays in memory. The wheel removes previously saved results when
+prompt returns on the next visit.
+
+**History → Groups** keeps up to 10 lists used in completed spins, with 300 total entries.
+Older groups drop off whole. Reordering, changing case, or changing Copies does not
+create a duplicate. Changing a row count or repeating an entry makes a
+different group. Removing winners continues the round without saving shorter groups,
+even after a reload. Editing the options starts a new group on the next spin.
+Selecting a group restores its rows and counts and keeps the wheel settings.
+Delete individual groups or choose **Clear groups** to remove them all.
+
+**History → Spins** holds the last 50 results in memory. **Clear spins** and
+reloading both clear those results. Undo also stays in memory. The wheel removes previously saved results when
 it loads a valid older record and storage is writable.
 
 The app has no accounts, tracking cookies, analytics or backend. Hosting still involves

@@ -131,7 +131,8 @@
         <p id="limit" role="alert"></p>
         <div id="rows"></div>
         <div class="line bottom">
-          <button id="add"><svg><use href="#plus"/></svg>Add option</button>
+          <button id="add" aria-label="Add option"><svg><use href="#plus"/></svg><span>Add option</span></button>
+          <button id="advanced" aria-pressed="false" aria-controls="rows">Advanced</button>
           <label class="copies" for="copies">Copies
             <span class="select"><select id="copies"></select><svg><use href="#down"/></svg></span>
           </label>
@@ -159,8 +160,8 @@
   <div data-nosnippet>
   <dialog id="consent" aria-labelledby="consent-title" aria-describedby="consent-purpose consent-details">
     <h2 id="consent-title" tabindex="-1" autofocus>Remember this wheel?</h2>
-    <p id="consent-purpose">Your browser can save your list and settings for next time.</p>
-    <p id="consent-details">History clears on reload. Turn off saving in Settings to delete your data. <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></p>
+    <p id="consent-purpose">Save your current list, settings and up to 10 recent groups in this browser.</p>
+    <p id="consent-details">Spin results clear on reload. Turn off saving in Settings to delete your data. <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></p>
     <div class="line">
       <button id="decline" class="close">No thanks</button>
       <button id="allow">Allow</button>
@@ -185,23 +186,42 @@
     <label class="remember"><input type="checkbox" id="remember" autocomplete="off" aria-describedby="info">
         <span>Remember on this device</span>
       </label>
-    <p id="info">Save options, editor view, copies, spin duration and appearance. Turn off to delete saved data. <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></p>
+    <p id="info">Save your list, up to 10 recent groups and settings, including sound. Turn off to delete saved data. <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></p>
     <p id="storage-status" role="status"></p>
   </dialog>
   <dialog id="records" aria-labelledby="records-title">
     <button class="close" aria-label="Close"><svg><use href="#x"/></svg></button>
-    <h2 id="records-title">History · This session</h2>
-    <p id="empty">No spins yet.</p>
-    <ol id="recent"></ol>
-    <button id="forget">Clear history</button>
+    <h2 id="records-title">History</h2>
+    <div class="history-switch" role="group" aria-label="History view">
+      <button id="show-spins" aria-controls="spins-panel" aria-pressed="true">Spins</button>
+      <button id="show-groups" aria-controls="groups-panel" aria-pressed="false">Groups</button>
+    </div>
+    <section id="spins-panel" aria-labelledby="show-spins">
+      <p class="scope">This session</p>
+      <p id="empty">No spins yet.</p>
+      <ol id="recent" aria-label="Recent spins, newest first" tabindex="0"></ol>
+      <button id="forget">Clear spins</button>
+    </section>
+    <section id="groups-panel" aria-labelledby="show-groups" hidden>
+      <p class="scope">On this device</p>
+      <p id="no-groups"></p>
+      <ul id="groups" aria-label="Recent groups"></ul>
+      <button id="clear-groups">Clear groups</button>
+    </section>
   </dialog>
   <dialog id="confirm" aria-labelledby="question">
     <h2 id="question">Clear all options?</h2>
-    <p>History stays until you reload or clear it.</p>
+    <p>Recent groups and spins will stay in History.</p>
     <button class="close">Cancel</button>
     <button id="erase" class="primary">Clear all</button>
   </dialog>
   </div>
+  <template id="group-row">
+    <li>
+      <button class="load-group"><bdi></bdi><span></span></button>
+      <button class="delete-group"><svg aria-hidden="true"><use href="#x"/></svg></button>
+    </li>
+  </template>
   <template id="text-editor">
     <textarea id="option-lines" aria-label="Options, one per line" aria-describedby="limit" rows="6"
       placeholder="Option" autocomplete="off" spellcheck="false" dir="auto"></textarea>
@@ -210,7 +230,13 @@
     <div class="row">
       <i></i>
       <textarea rows="1" wrap="off" enterkeyhint="enter" autocomplete="off" spellcheck="false" placeholder="Option" dir="auto"></textarea>
-      <button><svg><use href="#x"/></svg></button>
+      <div class="stepper">
+        <button class="less">−</button>
+        <span class="quantity"></span>
+        <button class="more">+</button>
+      </div>
+      <span class="chance"></span>
+      <button class="remove-row"><svg><use href="#x"/></svg></button>
     </div>
   </template>
 </body>

@@ -14,8 +14,10 @@ Pamćenje može da se uključi i isključi u podešavanjima.
 Pri otvaranju proverava samo sopstveni ključ u lokalnoj memoriji radi vraćanja prethodno
 zatražene funkcije. Ne postavlja poseban identifikator za odbijanje.
 Isključivanje pamćenja uklanja taj zapis. Čuvaju se samo izbor korisnika, popunjene
-opcije, način unosa, broj kopija, trajanje okretanja i izabrana tema, bez roka isteka. Zvuk se ne pamti.
-Poslednjih pet ishoda ostaje samo u memoriji otvorene stranice. Pri učitavanju
+opcije i broj ponavljanja svake opcije, način unosa, broj kopija, trajanje okretanja, zvuk, tema i nedavne grupe, bez roka isteka.
+Nakon vrtnje čuva se do 10 grupa sa ukupno 300 unosa. Promena redosleda i uklanjanje
+izvučene opcije ne stvaraju nove grupe. Grupe se brišu odvojeno od liste i podešavanja.
+Poslednjih 50 ishoda ostaje samo u memoriji otvorene stranice. Pri učitavanju
 ispravnog starog zapisa prethodni ishodi se uklanjaju bez prikazivanja ako
 pregledač dozvoljava upis.
 

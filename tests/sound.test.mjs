@@ -70,6 +70,14 @@ test('zvuk počinje tek pri prvom okretanju, a utišavanje važi do ponovnog ukl
   assert.deepEqual(starts, [0])
 })
 
+test('vraćanje utišanog zvuka ne otvara audio uređaj', async () => {
+  const { setSound, startSound, playImpact } = await import('../public/assets/sound.js?restore')
+  assert.equal(setSound(false), false)
+  await startSound()
+  playImpact(1)
+  assert.equal(setSound(true), true)
+})
+
 test('utišavanje pre prve vrtnje ne pokreće zvuk', async () => {
   const { toggleSound, startSound, playImpacts } = await import('../public/assets/sound.js?muted')
   assert.equal(await toggleSound(), false)

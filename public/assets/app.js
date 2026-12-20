@@ -1,13 +1,14 @@
 import { defaultDuration, durations, repetitions, segments, landingArc, stopAngle, randomIndex,
-  removeName, optionLines, editLines, storageKey, sessionFrom, maxLength, maxRows } from './wheel.js'
+  chance, maxCount, maxExtra, removeName, optionLines, editLines, rememberGroup, groupPreviews, storageKey, sessionFrom, maxLength, maxRows } from './wheel.js'
 import { bindWheel } from './gestures.js'
 import { advance, angleAt, impacts, deflection, handSpin, pegCount, impactStrength } from './mechanics.js'
-import { toggleSound, startSound, playImpact, playImpacts } from './sound.js'
+import { setSound, toggleSound, startSound, playImpact, playImpacts } from './sound.js'
 import { setAppearance } from './appearance.js'
 import { draw, color } from './disc.js'
 
 const byId = id => document.getElementById(id)
 const rows = byId('rows')
+const advanced = byId('advanced')
 const editorMode = byId('editor-mode')
 const textField = byId('text-editor').content.firstElementChild.cloneNode(true)
 const disc = byId('disc')
@@ -34,9 +35,14 @@ const consent = byId('consent')
 const snackbar = byId('snackbar')
 const undo = byId('undo')
 let textMode = false
+let showCounts = false
+let layout = []
 let nextColor = 0
 let values = [makeOption('')]
 let recent = []
+let groups = []
+let shortened = false
+let muted = false
 let angle = 0
 let order = []
 let shuffled = false
@@ -53,11 +59,27 @@ copies.value = '1'
 remember.checked = false
 
 function makeOption(text) {
-  return { text, color: color(nextColor++) }
+  return { text, count: 1, color: color(nextColor++) }
 }
 
 function options() {
   return values.filter(row => row.text.trim())
+}
+
+function currentList() {
+  const entries = options()
+  const list = { rows: entries.map(row => row.text.trim()) }
+  if (entries.some(row => row.count > 1)) list.counts = entries.map(row => row.count)
+  return list
+}
+
+function loadList({ rows, counts }) {
+  nextColor = 0
+  values = rows.length ? rows.map(makeOption) : [makeOption('')]
+  if (counts) {
+    values.forEach((value, i) => { value.count = counts[i] })
+    showCounts = true
+  }
 }
 
 function restore() {
@@ -70,9 +92,12 @@ function restore() {
     }
     remember.checked = true
 
-    nextColor = 0
-    values = (data.rows.length ? data.rows : ['']).map(makeOption)
+    loadList(data)
     textMode = data.editor === 'text'
+    groups = data.groups ?? []
+    shortened = data.shortened ?? false
+    muted = data.muted ?? false
+    showSoundState(setSound(!muted))
     appearance.value = data.appearance ?? 'system'
     setAppearance(appearance.value)
     seconds.value = data.seconds
@@ -84,8 +109,15 @@ function restore() {
   }
 }
 
-function eraseStorage() {
+function stopSaving() {
   remember.checked = false
+  groups = []
+  byId('groups').replaceChildren()
+  if (records.open) records.close()
+}
+
+function eraseStorage() {
+  stopSaving()
   try {
     localStorage.removeItem(storageKey)
     purge.hidden = true
@@ -100,14 +132,17 @@ function save() {
   if (!remember.checked) return
   try {
     localStorage.setItem(storageKey, JSON.stringify({
-      agreed: true, rows: options().map(row => row.text.trim()), seconds: Number(seconds.value), copies: Number(copies.value),
+      agreed: true, ...currentList(), seconds: Number(seconds.value), copies: Number(copies.value),
       appearance: appearance.value === 'system' ? undefined : appearance.value,
-      editor: textMode ? 'text' : undefined
+      editor: textMode ? 'text' : undefined,
+      muted: muted || undefined,
+      groups: groups.length ? groups : undefined,
+      shortened: shortened || undefined
     }))
     purge.hidden = true
     warning.textContent = ''
   } catch {
-    remember.checked = false
+    stopSaving()
     purge.hidden = false
     warning.textContent = 'Could not save changes. Older data may remain on this device.'
   }
@@ -132,10 +167,10 @@ purge.onclick = eraseStorage
 remember.onchange = () => chooseStorage(remember.checked)
 window.addEventListener('storage', event => {
   if (event.key !== storageKey && event.key !== null) return
-  if (!event.newValue) remember.checked = false
+  if (!event.newValue) stopSaving()
   else if (remember.checked || consent.open) {
     consent.close()
-    remember.checked = false
+    stopSaving()
     purge.hidden = false
     warning.textContent = 'Your list changed in another tab. Reload to see the saved version.'
   }
@@ -153,7 +188,10 @@ function audioBlocked() {
 
 sound.onclick = async () => {
   try {
-    showSoundState(await toggleSound())
+    const audible = await toggleSound()
+    muted = !audible
+    showSoundState(audible)
+    save()
     byId('status').textContent = ''
   } catch {
     audioBlocked()
@@ -169,7 +207,7 @@ function controls() {
   shuffle.classList.toggle('shuffled', shuffled)
   byId('clear').disabled = busy || !size
   byId('add').disabled = copies.disabled = seconds.disabled = byId('history').disabled = busy
-  editorMode.disabled = busy
+  editorMode.disabled = advanced.disabled = busy
   rows.inert = busy
   byId('settings').disabled = busy
   go.title = size === 0 ? 'Enter the first option' : 'Spin the wheel'
@@ -183,9 +221,12 @@ function update() {
   if (removal && (removal.remaining.length !== entries.length ||
     entries.some((entry, i) => entry !== removal.remaining[i]))) dismissUndo()
   if (!entries.length) shuffled = false
-  if (order.length !== entries.length * Number(copies.value)) {
-    order = segments(entries.length, Number(copies.value), shuffled)
+  const counts = entries.map(entry => entry.count)
+  if (!order.length || counts.length !== layout.length || counts.some((count, i) => count !== layout[i])) {
+    layout = counts
+    order = segments(counts, Number(copies.value), shuffled)
   }
+  advanced.classList.toggle('weighted', counts.some(n => n > 1))
   if (!textMode) refreshRows()
   angle = 0
   rotate(0)
@@ -194,12 +235,23 @@ function update() {
 }
 
 function refreshRows() {
+  const total = layout.reduce((sum, n) => sum + n, 0)
+  const full = total - layout.length >= maxExtra
   for (const [i, row] of Array.from(rows.children).entries()) {
     const name = values[i].text.trim()
     row.querySelector('textarea').setAttribute('aria-label', 'Option ' + (i + 1))
     row.querySelector('i').style.background = name ? values[i].color : 'transparent'
-    row.querySelector('button').hidden = !name && values.length === 1
-    row.querySelector('button').setAttribute('aria-label', 'Remove ' + (name || 'row ' + (i + 1)))
+    const count = values[i].count
+    const less = row.querySelector('.less')
+    const more = row.querySelector('.more')
+    less.disabled = !name || count === 1
+    more.disabled = !name || count === maxCount || full
+    less.setAttribute('aria-label', 'Decrease count for ' + (name || 'option'))
+    more.setAttribute('aria-label', 'Increase count for ' + (name || 'option'))
+    row.querySelector('.quantity').textContent = count
+    row.querySelector('.chance').textContent = name ? chance(count, total) : '—'
+    row.querySelector('.remove-row').hidden = !name && values.length === 1
+    row.querySelector('.remove-row').setAttribute('aria-label', 'Remove ' + (name || 'row ' + (i + 1)))
   }
 }
 
@@ -219,7 +271,7 @@ function insertEmpty(i) {
 
 function stopEditing() {
   done.hidden = true
-  if (document.activeElement.closest('#rows, #done')) document.activeElement.blur()
+  if (document.activeElement.matches('#rows textarea, #done')) document.activeElement.blur()
   if (!textMode && values.length > 1 && values.some(row => !row.text.trim())) {
     values = options()
     if (!values.length) values.push(makeOption(''))
@@ -233,9 +285,16 @@ rows.addEventListener('focusin', event => {
 })
 rows.addEventListener('focusout', () => {
   requestAnimationFrame(() => {
-    if (!document.activeElement.closest('#rows textarea, #done')) stopEditing()
+    if (document.activeElement.closest('#rows button')) done.hidden = true
+    else if (!document.activeElement.closest('#rows textarea, #done')) stopEditing()
   })
 })
+
+// An explicit edit starts a new group. Removing a winner only continues the round.
+function editedGroup() {
+  shortened = false
+  if (removal) removal.shortened = false
+}
 
 function makeRow(value) {
   const row = byId('row').content.firstElementChild.cloneNode(true)
@@ -271,7 +330,9 @@ function makeRow(value) {
     }
 
     limit.textContent = ''
+    if (value.text.trim() !== input.value.trim()) editedGroup()
     value.text = input.value
+    if (!value.text.trim()) value.count = 1
     update()
     save()
   }
@@ -303,22 +364,34 @@ function makeRow(value) {
     }
     if (!lines.length) return
     if (!options().length) nextColor = 0
+    editedGroup()
     values.splice(i, 1, ...lines.map(makeOption))
     showRows(i + lines.length - 1)
     save()
   }
-  row.querySelector('button').onclick = event => {
+  function adjust(delta) {
+    dismissUndo()
+    editedGroup()
+    value.count += delta
+    update()
+    save()
+    byId('announcement').textContent = value.text + ', count ' + value.count + ', ' + row.querySelector('.chance').textContent
+  }
+  row.querySelector('.less').onclick = () => adjust(-1)
+  row.querySelector('.more').onclick = () => adjust(1)
+  row.querySelector('.remove-row').onclick = event => {
     if (selected === value) {
       removeChoice(event.currentTarget)
       return
     }
 
     const i = values.indexOf(value)
+    if (value.text.trim()) editedGroup()
     values.splice(i, 1)
     if (!values.length) values.push(makeOption(''))
-    const keyboard = row.querySelector('button').matches(':focus-visible')
+    const keyboard = row.querySelector('.remove-row').matches(':focus-visible')
     showRows()
-    if (keyboard) rows.children[Math.min(i, values.length - 1)].querySelector('button').focus()
+    if (keyboard) rows.children[Math.min(i, values.length - 1)].querySelector('.remove-row').focus()
     save()
   }
   return row
@@ -345,6 +418,7 @@ textField.oninput = () => {
   limit.textContent = ''
   const current = options()
   if (!current.length) nextColor = 0
+  if (lines.length !== current.length || lines.some((line, i) => line.trim() !== current[i].text.trim())) editedGroup()
   values = editLines(current, lines, makeOption)
   update()
   save()
@@ -356,6 +430,8 @@ textField.onkeydown = event => {
 function renderEditor() {
   limit.textContent = ''
   byId('add').hidden = textMode
+  rows.classList.toggle('advanced', !textMode && showCounts)
+  advanced.setAttribute('aria-pressed', String(!textMode && showCounts))
   editorMode.title = textMode ? 'Switch to individual rows' : 'Switch to text editor'
   editorMode.setAttribute('aria-label', editorMode.title)
   editorMode.querySelector('use').setAttribute('href', textMode ? '#list-rows' : '#text-lines')
@@ -379,9 +455,10 @@ function showRows(focusIndex) {
   }
 }
 
-editorMode.onclick = () => {
+function switchEditor(text, counts) {
   stopEditing()
-  textMode = !textMode
+  textMode = text
+  showCounts = counts
   renderEditor()
   if (!textMode) {
     refreshRows()
@@ -390,17 +467,26 @@ editorMode.onclick = () => {
   save()
 }
 
+editorMode.onclick = () => switchEditor(!textMode, showCounts)
+advanced.onclick = () => switchEditor(false, textMode || !showCounts)
+
 byId('add').onclick = () => {
   insertEmpty(values.at(-1).text.trim() ? values.length : values.length - 1)
 }
 byId('clear').onclick = () => byId('confirm').showModal()
 byId('erase').onclick = () => {
-  dismissUndo()
   byId('confirm').close()
-  nextColor = 0
-  values = [makeOption('')]
+  replaceOptions({ rows: [] }, 0)
+}
 
-  showRows(0)
+function replaceOptions(list, focusIndex) {
+  dismissUndo()
+  shortened = false
+  shuffled = false
+  order = []
+  loadList(list)
+  showRows(focusIndex)
+  rows.scrollTop = textField.scrollTop = 0
   save()
 }
 function setOrderMode(mix) {
@@ -489,6 +575,7 @@ window.addEventListener('blur', hideReset)
 
 copies.onchange = () => {
   dismissUndo()
+  order = []
   update()
   save()
 }
@@ -516,7 +603,11 @@ function highlightRow(entry) {
 function finish(entry) {
   selected = entry
   const name = entry.text.trim()
-  recent = [name, ...recent].slice(0, 5)
+  recent = [name, ...recent].slice(0, 50)
+  if (remember.checked && !shortened) {
+    groups = rememberGroup(groups, currentList())
+    save()
+  }
   spinning = false
   controls()
   if (!textMode) highlightRow(entry)
@@ -695,7 +786,8 @@ function removeChoice(button) {
   const before = options()
   const name = selected.text.trim()
   const remaining = removeName(before, name)
-  removal = { before, remaining, order, angle, shuffled }
+  removal = { before, remaining, order, layout, angle, shuffled, shortened }
+  shortened = true
   values = remaining.slice()
   if (values.length < 2) values.push(makeOption(''))
   showRows()
@@ -716,8 +808,10 @@ undo.onclick = () => {
   const previous = removal
   dismissUndo()
   values = previous.before
+  layout = previous.layout
   order = previous.order
   shuffled = previous.shuffled
+  shortened = previous.shortened
   showRows()
   angle = previous.angle
   rotate(angle)
@@ -729,6 +823,48 @@ undo.onclick = () => {
 for (const button of document.querySelectorAll('.close')) {
   button.onclick = () => button.closest('dialog').close()
 }
+function showHistory(showGroups) {
+  byId('show-spins').setAttribute('aria-pressed', String(!showGroups))
+  byId('show-groups').setAttribute('aria-pressed', String(showGroups))
+  byId('spins-panel').hidden = showGroups
+  byId('groups-panel').hidden = !showGroups
+}
+
+function renderGroups() {
+  const previews = groupPreviews(groups)
+  const list = byId('groups')
+  list.replaceChildren(...groups.map((group, i) => {
+    const names = group.rows
+    const row = byId('group-row').content.firstElementChild.cloneNode(true)
+    const label = previews[i].join(', ') + (names.length > 2 ? '…' : '')
+    const open = row.querySelector('.load-group')
+    open.querySelector('bdi').textContent = label
+    open.querySelector('span').textContent = names.length
+    open.setAttribute('aria-label', 'Load group ' + (i + 1) + ': ' + label + ', ' + names.length + ' options')
+    open.onclick = () => {
+      records.close()
+      replaceOptions(group)
+      byId('announcement').textContent = 'Loaded ' + names.length + ' options'
+    }
+    const remove = row.querySelector('.delete-group')
+    remove.setAttribute('aria-label', 'Delete group ' + (i + 1) + ': ' + label)
+    remove.onclick = () => {
+      groups.splice(i, 1)
+      save()
+      renderGroups()
+      const next = list.children[Math.min(i, groups.length - 1)]
+      const target = next ? next.querySelector('.delete-group') : byId('show-groups')
+      target.focus()
+    }
+    return row
+  }))
+  byId('no-groups').hidden = Boolean(groups.length)
+  byId('no-groups').textContent = remember.checked ? 'No recent groups.' : 'Saving is off.'
+  byId('clear-groups').hidden = !groups.length
+}
+
+byId('show-spins').onclick = () => showHistory(false)
+byId('show-groups').onclick = () => showHistory(true)
 byId('history').onclick = () => {
   byId('recent').replaceChildren(...recent.map(name => {
     const item = document.createElement('li')
@@ -737,12 +873,21 @@ byId('history').onclick = () => {
   }))
   byId('empty').hidden = Boolean(recent.length)
   byId('forget').hidden = !recent.length
+  renderGroups()
+  showHistory(!recent.length && groups.length > 0)
   records.showModal()
+  byId('recent').scrollTop = byId('groups').scrollTop = 0
 }
 byId('forget').onclick = () => {
   recent = []
   byId('recent').replaceChildren()
   records.close()
+}
+byId('clear-groups').onclick = () => {
+  groups = []
+  save()
+  renderGroups()
+  byId('show-groups').focus()
 }
 restore()
 showRows()

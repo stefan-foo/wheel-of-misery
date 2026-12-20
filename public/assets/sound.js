@@ -20,11 +20,15 @@ async function prepareAudio() {
   if (audio.state === 'suspended') await audio.resume()
 }
 
-export async function toggleSound() {
-  if (!enabled) await prepareAudio()
-  enabled = !enabled
+export function setSound(audible) {
+  enabled = audible
   if (output) output.gain.value = enabled ? 0.45 : 0
   return enabled
+}
+
+export async function toggleSound() {
+  if (!enabled) await prepareAudio()
+  return setSound(!enabled)
 }
 
 export async function startSound() {
