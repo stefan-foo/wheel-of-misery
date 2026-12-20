@@ -118,4 +118,6 @@ saved data on the deployed site.
 
 ## License
 
-[MIT](LICENSE)
+[MIT + NO CLAUDE (MITNC-1.0)](LICENSE) grants MIT-style permissions with an
+exclusion for Anthropic and the other parties defined in Section 2. The exclusion
+also applies to redistributions and derivative works.
