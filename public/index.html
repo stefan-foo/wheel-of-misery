@@ -149,6 +149,15 @@
       <button id="purge" hidden>Delete saved data</button>
     </section>
   </main>
+  <section id="consent" hidden data-nosnippet aria-label="Optional saving">
+    <p>Save your list, settings and up to 10 recent groups in this browser?
+      Turn off saving in Settings to delete saved data.
+      <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></p>
+    <div class="line">
+      <button id="decline">No thanks</button>
+      <button id="allow">Allow</button>
+    </div>
+  </section>
   <footer>
     <details>
       <summary>How it works</summary>
@@ -165,15 +174,6 @@
     <button id="undo" aria-describedby="removed">Undo</button>
   </div>
   <div data-nosnippet>
-  <dialog id="consent" aria-labelledby="consent-title" aria-describedby="consent-purpose consent-details">
-    <h2 id="consent-title" tabindex="-1" autofocus>Remember this wheel?</h2>
-    <p id="consent-purpose">Save your current list, settings and up to 10 recent groups in this browser.</p>
-    <p id="consent-details">Spin results clear on reload. Turn off saving in Settings to delete your data. <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></p>
-    <div class="line">
-      <button id="decline" class="close">No thanks</button>
-      <button id="allow">Allow</button>
-    </div>
-  </dialog>
   <dialog id="preferences" aria-labelledby="preferences-title">
     <button class="close" aria-label="Close"><svg><use href="#x"/></svg></button>
     <h2 id="preferences-title">Settings</h2>

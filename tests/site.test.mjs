@@ -34,6 +34,17 @@ test('primeri verovatnoće su povezani sa točkom i dostupni u mapi sajta', () =
   assert.ok(file('sitemap.xml').includes('<loc>' + url + '</loc>'))
 })
 
+test('izbor pamćenja ne blokira točak i nije deo isečka u pretrazi', () => {
+  const banner = home.match(/<section id="consent"[^>]*>[\s\S]*?<\/section>/)?.[0]
+  assert.ok(banner)
+  assert.match(banner, /data-nosnippet/)
+  assert.match(banner, /hidden/)
+  assert.doesNotMatch(banner, /autofocus|aria-modal/)
+  assert.ok(banner.includes('id="allow"') && banner.includes('id="decline"'))
+  assert.ok(banner.includes('href="privacy.html"'))
+  assert.ok(home.indexOf(banner) > home.indexOf('</main>'))
+})
+
 test('PNG ikone imaju deklarisane dimenzije za pretragu i početni ekran', () => {
   const icons = JSON.parse(file('site.webmanifest')).icons
   const links = home.matchAll(/<link rel="(?:icon|apple-touch-icon)" href="([^"]+\.png)"[^>]*sizes="(\d+x\d+)"/g)

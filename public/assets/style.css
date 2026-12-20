@@ -283,6 +283,28 @@ textarea::placeholder { color: var(--quiet); font-weight: 400 }
 #preferences .select select { min-width: 102px }
 #preferences .remember { margin-top: 6px }
 #info, #warning { font-size: .87rem; color: var(--quiet); line-height: 1.5 }
+main:has(+ #consent:not([hidden])) { padding-bottom: 10px }
+#consent {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: auto auto 0;
+  width: min(100%, 700px);
+  padding: 10px 12px 10px 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--sheet);
+  box-shadow: 0 3px 14px #10172b0d;
+}
+#consent p { font-size: .91rem; line-height: 1.4; text-wrap: balance }
+#consent a { color: var(--quiet); text-underline-offset: .15em }
+#consent .line { flex: none; gap: 8px }
+#consent button { flex: 1; min-width: 100px; border: 1px solid var(--edge); background: var(--paper) }
+#consent button:hover { border-color: var(--action) }
+#consent:not([hidden]) + footer { margin-top: 0; padding-top: 4px }
+@media (min-width: 761px) {
+  main:has(+ #consent:not([hidden])) .wheel { max-width: max(56vh, 100vh - 250px) }
+}
 footer { text-align: center; margin-top: auto; padding-top: 22px; font-size: .84rem; color: var(--quiet) }
 footer:has(+ #snackbar:not([hidden])) { padding-bottom: 68px }
 footer details { display: inline-block }
@@ -332,13 +354,7 @@ dialog {
 dialog::backdrop { background: #18192085 }
 dialog .primary { width: 100%; margin: 8px auto 0 }
 dialog .close[aria-label] { position: absolute; right: 8px; top: 15px; width: 44px; color: var(--quiet) }
-#consent, #records { text-align: left }
-#consent-title { outline: none }
-#consent p { margin-top: 12px; line-height: 1.5 }
-#consent-details { color: var(--quiet); font-size: .9rem }
-#consent .line { margin-top: 20px }
-#consent button { flex: 1; border: 1px solid var(--edge); background: var(--paper) }
-#consent button:hover { border-color: var(--action) }
+#records { text-align: left }
 #records-title { padding-right: 30px }
 #records .scope { margin: 14px 0 4px; font-size: .85rem; color: var(--quiet) }
 .history-switch { display: flex; margin-top: 16px; padding: 3px; background: var(--paper); border-radius: 12px }
@@ -388,6 +404,16 @@ dialog .close[aria-label] { position: absolute; right: 8px; top: 15px; width: 44
   .row textarea { font-size: 1rem }
   .tools { margin-right: -6px }
   .bottom { padding-top: 6px }
+}
+@media (max-width: 660px) {
+  #consent { width: min(100%, 520px); display: grid; gap: 8px; padding: 10px 12px }
+  #consent p { font-size: .875rem }
+}
+@media (max-width: 760px) and (max-height: 780px) {
+  main:has(+ #consent:not([hidden])) { padding-bottom: 6px }
+  main:has(+ #consent:not([hidden])) .wheel { max-width: max(35svh, 100svh - 380px) }
+  main:has(+ #consent:not([hidden])) .editor { margin-top: 6px }
+  main:has(+ #consent:not([hidden])) #rows:has(.row:only-child textarea:placeholder-shown) .row { margin-block: 0 }
 }
 @media (max-width: 380px) {
   .sheet:has(#done:not([hidden])) #count { display: none }

@@ -82,7 +82,7 @@ function restore() {
     const raw = localStorage.getItem(storageKey)
     const data = sessionFrom(raw)
     if (data === null) {
-      consent.showModal()
+      consent.hidden = false
       return
     }
     remember.checked = true
@@ -144,6 +144,7 @@ function save() {
 }
 
 function chooseStorage(enabled) {
+  consent.hidden = true
   remember.checked = enabled
   if (enabled) save()
   else eraseStorage()
@@ -154,17 +155,18 @@ byId('settings').onclick = () => {
   byId('storage-status').textContent = warning.textContent
   preferences.showModal()
 }
-byId('allow').onclick = () => {
-  chooseStorage(true)
-  consent.close()
+byId('allow').onclick = () => chooseStorage(true)
+byId('decline').onclick = () => { consent.hidden = true }
+consent.onkeydown = event => {
+  if (event.key === 'Escape') consent.hidden = true
 }
 purge.onclick = eraseStorage
 remember.onchange = () => chooseStorage(remember.checked)
 window.addEventListener('storage', event => {
   if (event.key !== storageKey && event.key !== null) return
   if (!event.newValue) stopSaving()
-  else if (remember.checked || consent.open) {
-    consent.close()
+  else if (remember.checked || !consent.hidden) {
+    consent.hidden = true
     stopSaving()
     purge.hidden = false
     warning.textContent = 'Your list changed in another tab. Reload to see the saved version.'

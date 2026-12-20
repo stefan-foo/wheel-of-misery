@@ -63,7 +63,8 @@ and previous draws have no effect on the choice. Consecutive results can match.
 
 ## Privacy
 
-Saving is off by default. Choose **Allow** on the first visit or turn on
+The wheel works immediately. Leaving the bottom banner unanswered keeps saving off.
+Choose **Allow** in the banner or turn on
 **Remember on this device** in Settings to keep the current options, counts,
 editor view, copies, spin duration, sound, appearance and recent groups in `localStorage` without an expiration date. Turn it
 off to delete the saved record. **No thanks** leaves storage untouched, so the
