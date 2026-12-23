@@ -111,8 +111,14 @@ node --test
 
 Connect the repository through [Pages Git integration](https://developers.cloudflare.com/pages/configuration/git-integration/github-integration/).
 Use `main` for automatic production deployments, framework preset **None**,
-build command `exit 0` and output directory `public`. No environment variables,
-functions or database are required. Keep Web Analytics disabled.
+build command `node build.mjs` and output directory `dist`. Set the production
+variable `PUBLIC_OPERATOR_NAME` to the name to display on the public privacy
+page. Anyone can read that name on the deployed site. Never put a secret in it.
+The build needs a fresh output directory and stops if the name is missing.
+Keep Web Analytics disabled.
+
+For local development, serve `public` as above. The source notice uses the
+maintainer’s handle. The build inserts the name into the published HTML only.
 
 [Response headers](public/_headers) restrict scripts and other resources to
 the site itself. The HTML pages request `no-transform` to prevent automatic beacon injection. Browsers revalidate the scripts and stylesheet on each visit

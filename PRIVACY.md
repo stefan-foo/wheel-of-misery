@@ -58,7 +58,10 @@ objašnjavaju njihov tehnički domet.
 - Dopuni javno obaveštenje proverenim podacima o rukovaocu, kontaktom i načinom
   ostvarivanja prava, svrhama, pravnim osnovima, čuvanjem i primaocima podataka gde je
   potrebno. Za nedoumice traži pravnu procenu konkretne obrade.
-- Nadimak autora i e-adresa ne moraju biti dovoljni za identifikaciju rukovaoca.
+- Proveri da li objavljena stranica prikazuje ime rukovaoca iz promenljive
+  `PUBLIC_OPERATOR_NAME` i adresu za kontakt. Ime je javno na sajtu.
+  Po završetku zahteva i potrebne prepiske obriši poruke, odgovore i priloge iz Gmail-a
+  osim ako zakon nalaže duže čuvanje.
   Proveri primenu [člana 23 ZZPL](https://www.parlament.gov.rs/upload/archive/files/lat/pdf/zakoni/2018/2959-18-lat.pdf#page=12),
   osnov obrade zahteva i prepiske, rok brisanja u Gmail-u i uslove prenosa kod pružalaca usluga.
 - Proveri [izveštaje o greškama mreže](https://developers.cloudflare.com/network-error-logging/)
