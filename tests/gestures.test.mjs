@@ -104,11 +104,11 @@ test('brži pokret daje dužu i bržu vrtnju u oba smera, do osam sekundi', () =
 })
 
 test('izbor polja ne zavisi od zamaha, smera, pomeraja ili broja kopija', () => {
-  for (const count of [2, 6, 25, 2000]) {
+  for (const count of [2, 6, 8, 10, 25, 2000, 4000]) {
     for (let index = 0; index < count; index++) {
       for (const velocity of [-2300, -90, 90, 180, 420, 2500]) {
         const start = -324.3 + index * 11.7
-        for (const offset of [-.35, 0, .35]) {
+        for (const offset of [-.49, -.401, 0, .401, .49]) {
           const arc = landingArc(start, index, count, offset, Math.sign(velocity))
           const { end } = handSpin(start, arc, velocity)
           assert.equal(fieldAt(end, count), index)

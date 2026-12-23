@@ -10,6 +10,9 @@
 /yes-no
   Cache-Control: public, max-age=0, must-revalidate, no-transform
 
+/what-should-i-do
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+
 /odds
   Cache-Control: public, max-age=0, must-revalidate, no-transform
 

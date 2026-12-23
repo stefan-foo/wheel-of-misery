@@ -12,10 +12,13 @@ Kada ne postoji zapis, traka pri dnu stranice nudi „No thanks” i „Allow”
 Točak radi i bez odluke. Korišćenje sajta ne predstavlja pristanak.
 Bez pristanka nema upisa, pa se pitanje ponavlja pri sledećem otvaranju.
 Pamćenje može da se uključi i isključi u podešavanjima.
-Pri otvaranju glavni točak proverava samo sopstveni ključ u lokalnoj memoriji radi vraćanja prethodno
-zatražene funkcije. Ne postavlja poseban identifikator za odbijanje.
+Glavni točak i /what-should-i-do koriste jedan zapis za izbor pamćenja, podešavanja,
+glavnu listu i nedavne grupe. Pri prelasku između njih oznaka #wheel sprečava ponovno
+prikazivanje trake i ne daje saglasnost. Točak aktivnosti se otvara sa osam predloga.
+Izmene aktivnosti ostaju na stranici, a završena vrtnja dodaje listu u zajedničke
+grupe samo ako je pamćenje uključeno. Ne postavlja poseban identifikator za odbijanje.
 Isključivanje pamćenja uklanja taj zapis. Čuvaju se samo izbor korisnika, popunjene
-opcije i broj ponavljanja svake opcije, način unosa, broj kopija, trajanje okretanja, zvuk, tema i nedavne grupe, bez roka isteka.
+opcije glavne liste i broj ponavljanja svake opcije, način unosa, broj kopija, trajanje okretanja, zvuk, tema i nedavne grupe, bez roka isteka.
 Nakon vrtnje čuva se do 10 grupa sa ukupno 300 unosa. Promena redosleda i uklanjanje
 izvučene opcije ne stvaraju nove grupe. Grupe se brišu odvojeno od liste i podešavanja.
 Poslednjih 50 ishoda ostaje samo u memoriji otvorene stranice. Pri učitavanju

@@ -1,4 +1,4 @@
-import { landingArc, stopAngle, randomIndex } from './wheel.js'
+import { landingArc, landingOffset, stopAngle, randomIndex } from './wheel.js'
 import { bindWheel } from './gestures.js'
 import { advance, angleAt, impacts, deflection, handSpin, pegCount, impactStrength } from './mechanics.js'
 import { setSound, toggleSound, startSound, playImpact, playImpacts } from './sound.js'
@@ -149,7 +149,7 @@ export function mountSpinner({ tapDuration, onBusyChange, onResult, onStart, onT
     controls()
     const index = randomIndex(order.length)
     const entry = entries[order[index]]
-    const offset = (randomIndex(701) - 350) / 1000
+    const offset = landingOffset()
     const direction = velocity === undefined ? 1 : Math.sign(velocity)
     const start = angle
     let duration = tapDuration()

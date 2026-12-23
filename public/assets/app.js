@@ -1,5 +1,5 @@
 import { repetitions, segments,
-  chance, parseCount, maxCount, maxExtra, removeName, optionLines, editLines, rememberGroup, groupPreviews, storageKey, sessionFrom, maxLength, maxRows } from './wheel.js'
+  chance, parseCount, maxCount, maxExtra, removeName, optionLines, editLines, rememberGroup, groupPreviews, storageKey, sessionFrom, sameList, maxLength, maxRows } from './wheel.js'
 import { bindResetAction } from './gestures.js'
 import { mountTools } from './tools.js'
 import { mountSpinner } from './spinner.js'
@@ -8,6 +8,7 @@ import { color } from './disc.js'
 
 const byId = id => document.getElementById(id)
 const rows = byId('rows')
+const ideas = byId('ideas')
 const advanced = byId('advanced')
 const editorMode = byId('editor-mode')
 const textField = byId('text-editor').content.firstElementChild.cloneNode(true)
@@ -30,7 +31,8 @@ let textMode = false
 let showCounts = false
 let layout = []
 let nextColor = 0
-let values = [makeOption('')]
+let values = ideas ? Array.from(ideas.children, item => makeOption(item.textContent)) : [makeOption('')]
+let pendingLayout
 let groups = []
 let shortened = false
 let muted = false
@@ -65,27 +67,32 @@ function loadList({ rows, counts }) {
   if (counts) values.forEach((value, i) => { value.count = counts[i] })
 }
 
+function applyPreferences(data) {
+  muted = data.muted ?? false
+  spinner.setMuted(muted)
+  appearance.value = data.appearance ?? 'system'
+  setAppearance(appearance.value)
+  seconds.value = data.seconds
+}
+
 function restore() {
   try {
     const raw = localStorage.getItem(storageKey)
     const data = sessionFrom(raw)
     if (data === null) {
-      consent.hidden = false
+      consent.hidden = location.hash === '#wheel'
       return
     }
     remember.checked = true
-
-    loadList(data)
+    if (!ideas) {
+      loadList(data)
+      shortened = data.shortened ?? false
+    }
     textMode = data.editor === 'text'
-    groups = data.groups ?? []
-    shortened = data.shortened ?? false
-    muted = data.muted ?? false
-    spinner.setMuted(muted)
-    appearance.value = data.appearance ?? 'system'
-    setAppearance(appearance.value)
-    seconds.value = data.seconds
     copies.value = data.copies
-    if (raw !== JSON.stringify(data)) save()
+    groups = data.groups ?? []
+    applyPreferences(data)
+    if (raw !== JSON.stringify(data)) save({})
   } catch {
     purge.hidden = false
     warning.textContent = 'Saved data is unavailable. You can still spin without saving.'
@@ -94,6 +101,7 @@ function restore() {
 
 function stopSaving() {
   remember.checked = false
+  pendingLayout = undefined
   groups = []
   byId('groups').replaceChildren()
   if (records.open) records.close()
@@ -111,17 +119,27 @@ function eraseStorage() {
   }
 }
 
-function save() {
+// Each editor changes only the fields it owns. Re-read before writing so a
+// preference change cannot roll back a group or a list saved in another tab.
+function save({ updateGroups, ...changes }) {
   if (!remember.checked) return
   try {
-    localStorage.setItem(storageKey, JSON.stringify({
-      agreed: true, ...currentList(), seconds: Number(seconds.value), copies: Number(copies.value),
-      appearance: appearance.value === 'system' ? undefined : appearance.value,
-      editor: textMode ? 'text' : undefined,
-      muted: muted || undefined,
-      groups: groups.length ? groups : undefined,
-      shortened: shortened || undefined
-    }))
+    const saved = sessionFrom(localStorage.getItem(storageKey))
+    if (!saved && !changes.agreed) {
+      stopSaving()
+      return
+    }
+    if (saved && changes.agreed) {
+      stopSaving()
+      warning.textContent = 'A saved list already exists. Reload before enabling saving.'
+      return
+    }
+    const data = { ...saved, ...changes }
+    if (updateGroups) {
+      groups = updateGroups(saved.groups ?? [])
+      data.groups = groups.length ? groups : undefined
+    }
+    localStorage.setItem(storageKey, JSON.stringify(data))
     purge.hidden = true
     warning.textContent = ''
   } catch {
@@ -131,11 +149,25 @@ function save() {
   }
 }
 
+function saveList() {
+  if (ideas || !remember.checked) return
+  const { rows, counts } = currentList()
+  save({ rows, counts, shortened: shortened || undefined })
+}
+
 function chooseStorage(enabled) {
   consent.hidden = true
   remember.checked = enabled
-  if (enabled) save()
-  else eraseStorage()
+  if (enabled) {
+    save({
+      agreed: true, ...(ideas ? { rows: [] } : currentList()),
+      seconds: Number(seconds.value), copies: Number(copies.value),
+      appearance: appearance.value === 'system' ? undefined : appearance.value,
+      editor: textMode ? 'text' : undefined,
+      muted: muted || undefined,
+      shortened: !ideas && shortened ? true : undefined
+    })
+  } else eraseStorage()
   byId('storage-status').textContent = warning.textContent
 }
 
@@ -152,29 +184,72 @@ purge.onclick = eraseStorage
 remember.onchange = () => chooseStorage(remember.checked)
 window.addEventListener('storage', event => {
   if (event.key !== storageKey && event.key !== null) return
-  if (!event.newValue) stopSaving()
-  else if (remember.checked || !consent.hidden) {
+  if (event.newValue === null) {
+    stopSaving()
+    return
+  }
+  try {
+    const data = sessionFrom(event.newValue)
+    const previous = sessionFrom(event.oldValue)
+    // Only competing edits to the main list need a reload. Never replace
+    // the activity draft or stop saving just because a new group arrived.
+    if (!ideas && previous && !sameList(previous, data)) {
+      stopSaving()
+      warning.textContent = 'Your list changed in another tab. Reload to see the saved version.'
+      return
+    }
+    if (!remember.checked && previous) return
     consent.hidden = true
+    remember.checked = true
+    groups = data.groups ?? []
+    if (records.open) renderGroups()
+    applyPreferences(data)
+    if (previous?.editor !== data.editor || previous?.copies !== data.copies) {
+      pendingLayout = data
+      syncLayout()
+    }
+  } catch {
     stopSaving()
     purge.hidden = false
-    warning.textContent = 'Your list changed in another tab. Reload to see the saved version.'
+    warning.textContent = 'Saved data is unavailable. You can still spin without saving.'
   }
 })
+
+// A remote layout change must not interrupt a gesture, a draw or text input.
+function syncLayout(startingSpin = false) {
+  if (!pendingLayout || rows.inert || !done.hidden) return
+  const data = pendingLayout
+  const copiesChanged = Number(copies.value) !== data.copies
+  // Redrawing for a new copy count would hide the result or invalidate Undo.
+  if (copiesChanged && !startingSpin && (removal || !byId('selection').hidden)) return
+  pendingLayout = undefined
+  if (copiesChanged) {
+    copies.value = data.copies
+    dismissUndo()
+    order = []
+    update()
+  }
+  if (textMode !== (data.editor === 'text')) setEditor(data.editor === 'text')
+}
 
 const spinner = mountSpinner({
   tapDuration: () => Number(seconds.value),
   onBusyChange: controls,
   onResult: finish,
-  onTurn: stopEditing,
+  onTurn() {
+    stopEditing()
+    syncLayout(true)
+  },
   onEmpty: () => rows.querySelector('textarea').focus(),
   onStart() {
     dismissUndo()
     stopEditing()
+    syncLayout(true)
     clearSelection()
   },
   onSoundChange(audible) {
     muted = !audible
-    save()
+    save({ muted: muted || undefined })
   }
 })
 
@@ -186,6 +261,7 @@ function controls(busy) {
   byId('add').disabled = copies.disabled = seconds.disabled = byId('history').disabled = busy
   editorMode.disabled = advanced.disabled = busy
   rows.inert = busy
+  if (!busy && pendingLayout) queueMicrotask(syncLayout)
   byId('settings').disabled = busy
   byId('count').textContent = '(' + size + ')'
 }
@@ -253,6 +329,7 @@ function insertEmpty(i) {
 
 function stopEditing() {
   done.hidden = true
+  if (pendingLayout) queueMicrotask(syncLayout)
   if (document.activeElement.matches('#rows textarea, #rows input, #done')) document.activeElement.blur()
   if (!textMode && values.length > 1 && values.some(row => !row.text.trim())) {
     values = options()
@@ -316,7 +393,7 @@ function makeRow(value) {
     value.text = input.value
     if (!value.text.trim()) value.count = 1
     update()
-    save()
+    saveList()
   }
   input.onkeydown = event => {
     if (event.isComposing) return
@@ -349,7 +426,7 @@ function makeRow(value) {
     editedGroup()
     values.splice(i, 1, ...lines.map(makeOption))
     showRows(i + lines.length - 1)
-    save()
+    saveList()
   }
   const field = row.querySelector('.quantity')
   function setCount(count) {
@@ -358,7 +435,7 @@ function makeRow(value) {
     editedGroup()
     value.count = count
     update()
-    save()
+    saveList()
     byId('announcement').textContent = value.text + ', count ' + value.count + ', ' + row.querySelector('.chance').textContent
   }
   row.querySelector('.less').onclick = () => setCount(value.count - 1)
@@ -406,7 +483,7 @@ function makeRow(value) {
     const keyboard = row.querySelector('.remove-row').matches(':focus-visible')
     showRows()
     if (keyboard) rows.children[Math.min(i, values.length - 1)].querySelector('.remove-row').focus()
-    save()
+    saveList()
   }
   return row
 }
@@ -435,7 +512,7 @@ textField.oninput = () => {
   if (lines.length !== current.length || lines.some((line, i) => line.trim() !== current[i].text.trim())) editedGroup()
   values = editLines(current, lines, makeOption)
   update()
-  save()
+  saveList()
 }
 textField.onkeydown = event => {
   if (!event.isComposing && event.key === 'Escape') stopEditing()
@@ -480,13 +557,18 @@ function switchEditor(text, counts) {
     displayCounts()
     return
   }
+  setEditor(text)
+  if (pendingLayout) pendingLayout.editor = textMode ? 'text' : undefined
+  save({ editor: textMode ? 'text' : undefined })
+}
+
+function setEditor(text) {
   textMode = text
   renderEditor()
   if (!textMode) {
     refreshRows()
     if (selected) highlightRow(selected)
   }
-  save()
 }
 
 editorMode.onclick = () => switchEditor(!textMode, showCounts)
@@ -498,7 +580,7 @@ function resetCounts() {
     editedGroup()
     for (const row of values) row.count = 1
     update()
-    save()
+    saveList()
   }
   byId('announcement').textContent = 'All counts reset to 1'
 }
@@ -520,7 +602,7 @@ function replaceOptions(list, focusIndex) {
   loadList(list)
   showRows(focusIndex)
   rows.scrollTop = textField.scrollTop = 0
-  save()
+  saveList()
 }
 function setOrderMode(mix) {
   dismissUndo()
@@ -533,15 +615,16 @@ function setOrderMode(mix) {
 bindResetAction(shuffle, byId('reset-order'), () => setOrderMode(true), () => setOrderMode(false))
 
 copies.onchange = () => {
+  if (pendingLayout) pendingLayout.copies = Number(copies.value)
   dismissUndo()
   order = []
   update()
-  save()
+  save({ copies: Number(copies.value) })
 }
-seconds.onchange = save
+seconds.onchange = () => save({ seconds: Number(seconds.value) })
 appearance.onchange = () => {
   setAppearance(appearance.value)
-  save()
+  save({ appearance: appearance.value === 'system' ? undefined : appearance.value })
   byId('storage-status').textContent = warning.textContent
 }
 
@@ -561,8 +644,7 @@ function finish(entry) {
   const name = entry.text.trim()
   recordSpin(name)
   if (remember.checked && !shortened) {
-    groups = rememberGroup(groups, currentList())
-    save()
+    save({ updateGroups: previous => rememberGroup(previous, currentList()) })
   }
   if (!textMode) highlightRow(entry)
 }
@@ -578,6 +660,7 @@ function positionUndo() {
 function dismissUndo() {
   clearTimeout(undoTimer)
   removal = undefined
+  if (pendingLayout) queueMicrotask(syncLayout)
   snackbar.hidden = true
   byId('removed-name').textContent = ''
   window.visualViewport?.removeEventListener('resize', positionUndo)
@@ -608,7 +691,7 @@ function removeChoice(button) {
   values = remaining.slice()
   if (values.length < 2) values.push(makeOption(''))
   showRows()
-  save()
+  saveList()
   byId('removed-name').textContent = name
   snackbar.hidden = false
   positionUndo()
@@ -631,7 +714,7 @@ undo.onclick = () => {
   shortened = previous.shortened
   showRows()
   spinner.restoreAngle(previous.angle)
-  save()
+  saveList()
   byId('announcement').textContent = 'Removal undone'
   if (keyboard) go.focus({ preventScroll: true })
 }
@@ -662,8 +745,7 @@ function renderGroups() {
     const remove = row.querySelector('.delete-group')
     remove.setAttribute('aria-label', 'Delete group ' + (i + 1) + ': ' + label)
     remove.onclick = () => {
-      groups.splice(i, 1)
-      save()
+      save({ updateGroups: previous => previous.filter(item => !sameList(item, group)) })
       renderGroups()
       const next = list.children[Math.min(i, groups.length - 1)]
       const target = next ? next.querySelector('.delete-group') : byId('show-groups')
@@ -684,10 +766,10 @@ const recordSpin = mountTools(spins => {
   byId('groups').scrollTop = 0
 })
 byId('clear-groups').onclick = () => {
-  groups = []
-  save()
+  save({ updateGroups: () => [] })
   renderGroups()
   byId('show-groups').focus()
 }
 restore()
+if (location.hash === '#wheel') window.history.replaceState(null, '', location.pathname + location.search)
 showRows()

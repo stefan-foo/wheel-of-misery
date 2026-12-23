@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { segments } from '../public/assets/wheel.js'
 
 const file = path => readFileSync(new URL('../public/' + path, import.meta.url))
@@ -84,4 +84,38 @@ test('Yes or No ima pet parova bez mogućnosti izmene liste ili broja kopija', (
     ['Yes', 'No', 'Yes', 'No', 'Yes', 'No', 'Yes', 'No', 'Yes', 'No'])
   assert.doesNotMatch(preset, /<textarea|Read only|id="(copies|shuffle|remove|remember|add|clear|advanced|editor-mode)"/)
   assert.ok(preset.includes('src="assets/preset.js"'))
+})
+
+test('svaka stranica sa točkom koristi zajednički mehanizam za izvlačenje i zaustavljanje', () => {
+  const pages = readdirSync(new URL('../public/', import.meta.url)).filter(name => name.endsWith('.html'))
+  const wheels = []
+  for (const name of pages) {
+    const html = file(name).toString()
+    if (!html.includes('id="disc"')) continue
+    wheels.push(name)
+    const entry = html.match(/<script type="module" src="([^"]+)"/)[1]
+    const script = file(entry).toString()
+    assert.ok(script.includes("import { mountSpinner } from './spinner.js'"), name)
+    assert.ok(script.includes('mountSpinner('), name)
+  }
+  for (const name of ['index.html', 'yes-no.html', 'what-should-i-do.html']) assert.ok(wheels.includes(name))
+})
+
+test('točak aktivnosti otvara osam izmenjivih predloga u istom editoru kao glavni točak', () => {
+  const page = file('what-should-i-do.html').toString()
+  const url = 'https://wheel.byintent.dev/what-should-i-do'
+  assert.ok(home.includes('href="what-should-i-do.html#wheel"'))
+  assert.ok(page.includes('<link rel="canonical" href="' + url + '">'))
+  assert.ok(file('sitemap.xml').includes('<loc>' + url + '</loc>'))
+  assert.ok(page.includes('src="assets/app.js"'))
+  assert.ok(!home.includes('id="ideas"'))
+  const list = page.match(/<ol id="ideas">([\s\S]*?)<\/ol>/)[1]
+  const ideas = [...list.matchAll(/<li>([^<]+)<\/li>/g)].map(match => match[1])
+  assert.equal(ideas.length, 8)
+  assert.equal(new Set(ideas).size, 8)
+  assert.ok(ideas.includes('Watch Reels') && ideas.includes('Do the dishes'))
+  const ids = html => [...html.matchAll(/ id="([^"]+)"/g)].map(match => match[1])
+  assert.deepEqual(ids(page).filter(id => id !== 'ideas'), ids(home))
+  const image = file('activities.png')
+  assert.deepEqual([image.readUInt32BE(16), image.readUInt32BE(20)], [1200, 630])
 })

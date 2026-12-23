@@ -23,7 +23,18 @@ export function segments(counts, copies, mix = false) {
   return result
 }
 
-// Field zero starts at twelve o'clock. Land in the central 70% of a field.
+// Pick the stop only after choosing the slice. Each outer tenth gets one
+// of five equally likely bands. Leave 1% clearance from the dividers.
+export function landingOffset() {
+  const band = randomIndex(5)
+  if (band === 0 || band === 4) {
+    const distance = (401 + randomIndex(90)) / 1000
+    return band === 0 ? -distance : distance
+  }
+  return (randomIndex(799) - 399) / 1000
+}
+
+// Field zero starts at twelve o'clock.
 export function landingArc(start, index, count, offset, direction) {
   const target = -(index + 0.5 + offset) * 360 / count
   return ((direction * (target - start)) % 360 + 360) % 360
@@ -152,6 +163,12 @@ export function groupPreviews(groups) {
 }
 
 export const storageKey = 'wheel-of-misery:v1'
+
+// Unlike group deduplication, a saved draft distinguishes order and spelling.
+export function sameList(a, b) {
+  return a.shortened === b.shortened && a.rows.length === b.rows.length &&
+    a.rows.every((row, i) => row === b.rows[i] && (a.counts?.[i] ?? 1) === (b.counts?.[i] ?? 1))
+}
 
 function validList(list) {
   if (!Array.isArray(list?.rows) || list.rows.length > maxRows) return false

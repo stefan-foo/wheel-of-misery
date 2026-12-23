@@ -199,7 +199,16 @@ select {
 }
 .sheet { padding: 12px 8px }
 .line { justify-content: space-between; gap: 10px }
-h2 { font-size: 1.5rem; letter-spacing: -.035em; font-weight: 750 }
+h2, .activities h1 { font-size: 1.5rem; letter-spacing: -.035em; font-weight: 750 }
+.activities .sheet { container-type: inline-size }
+.activities h1 { white-space: nowrap }
+@container (max-width: 392px) {
+  .activities .line h1 { font-size: clamp(1rem, 5.4cqi, 1.32rem) }
+  .activities .line:has(#done:not([hidden])) h1 { font-size: 1rem }
+}
+@container (max-width: 368px) {
+  .activities .line:has(#done:not([hidden])) #clear { display: none }
+}
 #count { color: var(--quiet); font-size: 1rem; font-weight: 500; letter-spacing: normal; vertical-align: 2px; margin-left: 3px }
 #forget, #clear-groups { color: var(--error); margin-top: 8px }
 #rows {
@@ -399,7 +408,7 @@ dialog .close[aria-label] { position: absolute; right: 8px; top: 15px; width: 44
   .wheel { width: min(100%, 66svh, 510px) }
   .editor { margin-top: 14px }
   .sheet { padding: 0 2px }
-  h2 { font-size: 1.32rem }
+  h2, .activities h1 { font-size: 1.32rem }
   #rows { margin-top: 5px; max-height: 315px }
   .row { min-height: 45px }
   .row textarea { font-size: 1rem }

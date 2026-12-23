@@ -2,7 +2,7 @@ import { advance, angleAt, pegCount, impacts, deflection, strike } from '../publ
 import { draw } from '../public/assets/disc.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { defaultDuration, durations, repetitions, fieldAt, stopAngle, chance, parseCount, segments, removeName, rememberGroup, groupPreviews, optionLines, editLines, randomIndex, validSession, sessionFrom } from '../public/assets/wheel.js'
+import { defaultDuration, durations, repetitions, fieldAt, stopAngle, chance, parseCount, segments, removeName, rememberGroup, groupPreviews, optionLines, editLines, randomIndex, landingOffset, sameList, validSession, sessionFrom } from '../public/assets/wheel.js'
 
 test('svaka neprazna linija je zasebna opcija, uključujući ponovljene', () => {
   assert.deepEqual(optionLines('A\r\n \t\r\nB\n\nA\rC\n'), ['A', 'B', 'A', 'C'])
@@ -66,9 +66,9 @@ test('izričito mešanje obuhvata sva polja ponovljene liste', t => {
 
 test('pokazivač ostaje iznad izabranog polja i pri uzastopnim izvlačenjima', () => {
   let start = 0
-  for (const size of [2, 6, 10, 31, 500]) {
+  for (const size of [2, 6, 8, 10, 31, 500, 4000]) {
     for (let index = 0; index < size; index++) {
-      for (const offset of [-0.35, 0, 0.35]) {
+      for (const offset of [-0.49, -0.401, 0, 0.401, 0.49]) {
         const end = stopAngle(start, index, size, 5, offset)
         const atPointer = ((-end % 360 + 360) % 360) * size / 360
         assert.equal(Math.floor(atPointer), index)
@@ -399,4 +399,32 @@ test('izostali kadrovi ne menjaju smer ni cilj', () => {
     }
     assert.equal(progress, 1)
   }
+})
+
+test('prva i poslednja desetina dobijaju po petinu zaustavljanja, sredina tri petine', t => {
+  const samples = []
+  t.mock.method(crypto, 'getRandomValues', buffer => { buffer[0] = samples.shift() })
+  const ranges = []
+  for (let band = 0; band < 5; band++) {
+    const offsets = []
+    for (let sample = 0; sample < 799; sample++) {
+      samples.push(band, sample)
+      offsets.push(landingOffset())
+      assert.equal(samples.length, 0)
+    }
+    ranges.push([Math.min(...offsets), Math.max(...offsets)])
+  }
+  assert.deepEqual(ranges, [
+    [-0.49, -0.401], [-0.399, 0.399], [-0.399, 0.399], [-0.399, 0.399], [0.401, 0.49]
+  ])
+})
+
+test('izmene grupa i podešavanja u drugom jezičku ne menjaju glavnu listu', () => {
+  const saved = { agreed: true, rows: ['A', 'B'], counts: [2, 1], copies: 1, seconds: 8, shortened: true }
+  const groups = rememberGroup([], { rows: ['Walk', 'Read'] })
+  const other = sessionFrom(JSON.stringify({ ...saved, muted: true, copies: 5, groups }))
+  assert.ok(sameList(saved, other))
+  assert.ok(!sameList(saved, { ...other, rows: ['B', 'A'] }))
+  assert.ok(!sameList(saved, { ...other, counts: [1, 2] }))
+  assert.ok(!sameList(saved, { ...other, shortened: false }))
 })

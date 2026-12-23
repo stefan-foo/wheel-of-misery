@@ -2,7 +2,7 @@
 
 Spin a wheel to pick a name or choose between options at random.
 
-[Wheel of Misery](https://wheel.byintent.dev/) · [Yes or No Wheel](https://wheel.byintent.dev/yes-no) · [How the odds work](https://wheel.byintent.dev/odds) · [Privacy and data](https://wheel.byintent.dev/privacy) · [Contact](mailto:byintentdev@gmail.com)
+[Wheel of Misery](https://wheel.byintent.dev/) · [Yes or No Wheel](https://wheel.byintent.dev/yes-no) · [What should I do?](https://wheel.byintent.dev/what-should-i-do) · [How the odds work](https://wheel.byintent.dev/odds) · [Privacy and data](https://wheel.byintent.dev/privacy) · [Contact](mailto:byintentdev@gmail.com)
 
 ![A wheel with six lunch options](public/preview.png)
 
@@ -12,6 +12,14 @@ Spin a wheel to pick a name or choose between options at random.
 alternating pairs of Yes and No. Each answer has a 50% chance on every spin.
 The options and copies are fixed. History and settings last until reload.
 This preset never reads or changes your saved wheel.
+
+## What should I do?
+
+The [activity wheel](https://wheel.byintent.dev/what-should-i-do) opens with eight
+editable ideas each time. Change any row or paste a list in text view.
+With Remember on, a completed spin adds the list to **History → Groups**.
+Both editable wheels share groups and settings. The main wheel keeps its own
+list until you edit it or load a group there.
 
 ## Custom wheel
 
@@ -67,17 +75,20 @@ of possible inputs. The Fisher–Yates shuffle uses the same sampling method.
 
 The app chooses a random segment when you tap or release a flick. Direction, speed, spin duration
 and previous draws have no effect on the choice. Consecutive results can match.
+After the draw, the pointer lands in the first tenth of the selected slice 20% of
+the time, the last tenth 20% and the middle 80% of the slice 60% of the time.
+The stop keeps at least 1% of a slice between the pointer tip and either divider.
 
 ## Privacy
 
 The custom wheel works immediately. Leaving the bottom banner unanswered keeps saving off.
 Choose **Allow** in the banner or turn on
-**Remember on this device** in Settings to keep the current options, counts,
+**Remember on this device** in Settings to keep the main wheel’s options, counts,
 editor view, copies, spin duration, sound, appearance and recent groups in `localStorage` without an expiration date. Turn it
 off to delete the saved record. **No thanks** leaves storage untouched, so the
-prompt returns on the next visit.
+prompt returns on the next direct visit. Switching wheels skips the prompt.
 
-**History → Groups** keeps up to 10 lists used in completed spins, with 300 total entries.
+**History → Groups** keeps up to 10 lists from both editable wheels, with 300 total entries.
 Older groups drop off whole. Reordering, changing case, or changing Copies does not
 create a duplicate. Changing a row count or repeating an entry makes a
 different group. Removing winners continues the round without saving shorter groups,
@@ -85,7 +96,7 @@ even after a reload. Editing the options starts a new group on the next spin.
 Selecting a group restores its rows and counts and keeps the wheel settings.
 Delete individual groups or choose **Clear groups** to remove them all.
 
-**History → Spins** holds the last 50 results in memory. **Clear spins** and
+**History → Spins** holds the last 50 results in memory on each open page. **Clear spins** and
 reloading both clear those results. Undo also stays in memory. The wheel removes previously saved results when
 it loads a valid older record and storage is writable.
 

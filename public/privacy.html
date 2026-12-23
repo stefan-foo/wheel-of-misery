@@ -32,22 +32,27 @@
     <p>The <a href="yes-no.html">Yes or No wheel</a> has a fixed list. It doesn’t read or change
     the custom wheel’s saved data. Sound, appearance, tap duration and the last 50 results
     stay in memory on that page. Reloading clears them.</p>
-    <h2>Custom wheel</h2>
-    <p>The wheel works without answering the banner. Saving stays off if you ignore it
-    or choose <strong>No thanks</strong>. Neither choice is stored, so the banner returns on your next visit.</p>
+    <h2>Custom and activity wheels</h2>
+    <p>The <a href="./">main wheel</a> and <a href="what-should-i-do.html">What should I do?</a>
+    share one Remember setting, preferences and saved groups. The main wheel restores your
+    saved list. The activity wheel opens with eight ideas each time. Editing those ideas
+    never replaces your main list. With saving on, a completed activity spin adds its
+    list to Groups, where you can load it on either wheel.</p>
+    <p>Both wheels work without answering the banner. Saving stays off if you ignore it
+    or choose <strong>No thanks</strong>. Neither choice is stored. The banner returns on a new direct visit. Switching between the two wheels doesn’t prompt you again.</p>
     <p>History shows up to 50 spin results in the open page.
     The wheel never writes new results to browser storage. Reloading or closing the page
     clears those results, even when saving is on.</p>
     <p>Choosing <strong>Allow</strong> in the banner or checking
     <strong>Remember on this device</strong> in Settings allows the app to keep
-    that choice, options and their counts, recent groups, editor view, number of copies, spin duration, sound and appearance
-    in your browser’s local storage (<code>localStorage</code>). This restores your list and settings
+    that choice, the main list and its counts, recent groups, editor view, number of copies, spin duration, sound and appearance
+    in your browser’s local storage (<code>localStorage</code>). This restores your main list and shared settings
     when you return to the same site in the same browser profile. Sound is on by default.</p>
     <p>With saving on, a completed spin saves the list in <strong>History → Groups</strong>.
-    The browser keeps up to 10 groups and 300 entries across them, dropping the oldest groups first.
+    The two wheels share a limit of 10 groups and 300 entries in total, dropping the oldest groups first.
     Changing a count creates a different group. Reordering the list does not. Removing winners does not save a series
     of shorter lists. A saved group can still contain names removed from the current wheel.</p>
-    <p>The custom wheel checks for its saved record, <code>wheel-of-misery:v1</code>, when it opens.
+    <p>Both editable wheels check for the same saved record, <code>wheel-of-misery:v1</code>, when they open.
     The privacy and odds pages can also read this record to apply your chosen appearance.
     This record has no automatic expiry. It stays until you or your browser clear it.
     When the app finds a valid record from an older version, it removes the stored results
@@ -56,11 +61,11 @@
     leave saving off. Use nicknames and avoid sensitive information.</p>
     <h2>Deleting your data</h2>
     <p>Uncheck <strong>Remember on this device</strong> to withdraw consent and delete
-    the stored record. Withdrawal does not affect earlier processing.
+    the stored record for both wheels. Withdrawal does not affect earlier processing.
     The current page stays usable. To clear the visible list, use
     the trash icon in Options.</p>
     <p>In <strong>History → Groups</strong>, use × to delete one group or <strong>Clear groups</strong>
-    to delete them all. This keeps the current list and settings. A later spin can save the list again.
+    to delete them all from both wheels. This keeps the current list and settings. A later spin can save the list again.
     In <strong>History → Spins</strong>, use <strong>Clear spins</strong> to remove the results.
     If storage access is blocked, clear the site’s data in your browser settings.</p>
     <h2>What can the host see?</h2>

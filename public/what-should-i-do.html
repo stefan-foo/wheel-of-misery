@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="light dark">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>What Should I Do? Random Activity Wheel | Wheel of Misery</title>
+  <meta name="description" content="Watch Reels or do the dishes? Spin the wheel for a random activity. Keep the eight ideas, edit them or add your own.">
+  <meta name="robots" content="max-image-preview:large">
+  <link rel="canonical" href="https://wheel.byintent.dev/what-should-i-do">
+  <meta property="og:site_name" content="Wheel of Misery">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://wheel.byintent.dev/what-should-i-do">
+  <meta property="og:title" content="What Should I Do? Random Activity Wheel | Wheel of Misery">
+  <meta property="og:description" content="Watch Reels or do the dishes? Spin the wheel for a random activity. Keep the eight ideas, edit them or add your own.">
+  <meta property="og:image" content="https://wheel.byintent.dev/activities.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Eight activities on the What Should I Do wheel">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="favicon-96.png" type="image/png" sizes="96x96">
+  <link rel="icon" href="mark.svg" type="image/svg+xml" sizes="any">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" id="dark-theme" href="assets/dark.css" media="(prefers-color-scheme: dark)">
+  <link rel="modulepreload" href="assets/appearance.js">
+  <link rel="modulepreload" href="assets/spinner.js">
+  <link rel="modulepreload" href="assets/tools.js">
+  <link rel="modulepreload" href="assets/wheel.js">
+  <link rel="modulepreload" href="assets/disc.js">
+  <link rel="modulepreload" href="assets/mechanics.js">
+  <link rel="modulepreload" href="assets/gestures.js">
+  <link rel="modulepreload" href="assets/sound.js">
+  <script type="module" src="assets/app.js"></script>
+</head>
+<body class="activities">
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="x" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></symbol>
+    <symbol id="tune" viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></symbol>
+    <symbol id="past" viewBox="0 0 24 24"><path d="M3 4v5h5M3.6 9A9 9 0 1 1 4 16m8-9v5l3 2"/></symbol>
+    <symbol id="text-lines" viewBox="0 0 24 24"><path d="M3 5h18M3 10h12M3 15h18M3 20h9"/></symbol>
+    <symbol id="list-rows" viewBox="0 0 24 24"><path d="M9 5h12M9 12h12M9 19h12"/><path stroke-width="3.5" d="M3.5 5h.01M3.5 12h.01M3.5 19h.01"/></symbol>
+    <symbol id="odds" viewBox="0 0 24 24"><path d="M5 19 19 5"/><circle cx="6.5" cy="6.5" r="2.6"/><circle cx="17.5" cy="17.5" r="2.6"/></symbol>
+    <symbol id="mix" viewBox="0 0 24 24"><path d="M2 6h2c7 0 8 12 15 12h3m-3-3 3 3-3 3M2 18h2q3 0 5-3m6-6q2-3 5-3h2m-3-3 3 3-3 3"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+  </svg>
+  <header>
+    <a href="./#wheel"><img src="wordmark.svg" alt="Wheel of Misery" width="265" height="46"></a>
+    <nav aria-label="Tools">
+      <button id="sound" aria-label="Sound" title="Turn sound off" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 9h4l5-4v14l-5-4H3Z"/>
+          <path class="muted" d="m16 10 5 5m0-5-5 5"/>
+          <path class="audible" d="M16 9q3 3 0 6m3-9q6 6 0 12"/>
+        </svg>
+      </button>
+      <button id="history" aria-label="History" title="History"><svg><use href="#past"/></svg></button>
+      <button id="settings" aria-label="Settings" title="Settings"><svg><use href="#tune"/></svg></button>
+    </nav>
+  </header>
+  <noscript>Enable JavaScript to spin the wheel.</noscript>
+  <main>
+    <section class="stage" aria-label="Random activity wheel">
+      <button class="wheel" id="go" aria-label="Spin the wheel" aria-keyshortcuts="Space" title="Spin the wheel" disabled>
+        <span class="rotor"><canvas id="disc" width="1600" height="1600" aria-hidden="true"></canvas></span>
+        <svg class="hub" viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="47" stroke-width="6"/>
+          <path transform="rotate(-10 50 50)" stroke-width="7" fill="none"
+            d="M27 35l12 12m0-12L27 47m34-12 12 12m0-12L61 47M32 71c6-15 30-15 36 0"/>
+        </svg>
+        <svg class="pointer" viewBox="0 0 68 92" aria-hidden="true">
+          <defs>
+            <linearGradient id="enamel" x1="0" y1="0" x2="1" y2=".25">
+              <stop stop-color="#ffad79"/><stop offset=".36" stop-color="#ff6042"/>
+              <stop offset=".78" stop-color="#ed3724"/><stop offset="1" stop-color="#b72014"/>
+            </linearGradient>
+            <linearGradient id="steel" x2=".8" y2="1">
+              <stop stop-color="white"/><stop offset=".4" stop-color="#c6cbd2"/>
+              <stop offset=".6" stop-color="#858993"/><stop offset="1" stop-color="#fafafa"/>
+            </linearGradient>
+          </defs>
+          <g id="pawl" stroke="#181920" stroke-linejoin="round">
+            <path fill="#9a2317" stroke-width="4" d="M10 29a24 24 0 1 1 48 0Q58 40 34 90 10 40 10 29Z"/>
+            <path fill="url(#enamel)" stroke-width="3" d="M10 26a24 24 0 1 1 48 0Q58 36 34 83 10 36 10 26Z"/>
+            <path d="M17 23q1-9 10-13" stroke="#ffcfad" stroke-linecap="round" stroke-width="4"/>
+          </g>
+          <circle cx="34" cy="27" r="13" fill="#5e241b"/>
+          <circle cx="34" cy="25" r="11" fill="url(#steel)" stroke="#181920" stroke-width="3"/>
+          <path d="m30 29 8-8" stroke="#292a31" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <div id="selection" hidden>
+        <strong id="chosen" dir="auto"></strong>
+        <button id="remove" title="Remove selected option" aria-label="Remove selected option"><svg><use href="#x"/></svg></button>
+      </div>
+      <span id="announcement" class="sr-only" role="status"></span>
+    </section>
+    <section class="editor" aria-labelledby="editor-title">
+      <div class="sheet">
+        <div class="line">
+          <h1 id="editor-title">What should I do? <span id="count" class="sr-only"></span></h1>
+          <div class="tools">
+            <button id="done" hidden>Done</button>
+            <button id="editor-mode" aria-controls="rows" aria-label="Switch to text editor" title="Switch to text editor">
+              <svg aria-hidden="true"><use href="#text-lines"/></svg>
+            </button>
+            <div class="reset-tools">
+              <button id="advanced" aria-pressed="false" aria-label="Advanced options" title="Advanced options"
+                aria-expanded="false" aria-controls="rows reset-counts" aria-keyshortcuts="ArrowDown Shift+F10">
+                <svg aria-hidden="true"><use href="#odds"/></svg>
+              </button>
+              <button id="reset-counts" class="reset-action" hidden>Reset counts</button>
+            </div>
+            <div class="reset-tools">
+              <button id="shuffle" aria-label="Shuffle segments" title="Shuffle segments"
+                aria-expanded="false" aria-controls="reset-order" aria-keyshortcuts="ArrowDown Shift+F10">
+                <svg><use href="#mix"/></svg>
+              </button>
+              <button id="reset-order" class="reset-action" hidden>Reset order</button>
+            </div>
+            <button id="clear" aria-label="Clear all options" title="Clear all options"><svg><use href="#trash"/></svg></button>
+          </div>
+        </div>
+        <p id="status" role="status"></p>
+        <p id="limit" role="alert"></p>
+        <div id="rows">
+          <ol id="ideas">
+            <li>Watch Reels</li>
+            <li>Do the dishes</li>
+            <li>Call a friend</li>
+            <li>Hit the vape</li>
+            <li>Play a game</li>
+            <li>Do laundry</li>
+            <li>Rot in bed</li>
+            <li>Make a snack</li>
+          </ol>
+        </div>
+        <div class="line bottom">
+          <button id="add"><svg><use href="#plus"/></svg>Add option</button>
+          <label class="copies" for="copies">Copies
+            <span class="select"><select id="copies"></select><svg><use href="#down"/></svg></span>
+          </label>
+        </div>
+      </div>
+      <p id="warning" role="alert"></p>
+      <button id="purge" hidden>Delete saved data</button>
+    </section>
+  </main>
+  <section id="consent" hidden data-nosnippet aria-label="Optional saving">
+    <p>Save your main list, settings and up to 10 recent groups across both editable wheels in this browser?
+      Turn off saving in Settings to delete saved data.
+      <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></p>
+    <div class="line">
+      <button id="decline">No thanks</button>
+      <button id="allow">Allow</button>
+    </div>
+  </section>
+  <footer>
+    <div class="presets">
+      <a href="yes-no.html" target="_blank" rel="noopener">Yes or No Wheel</a> ·
+      <a href="./#wheel" target="_blank" rel="noopener">Custom Wheel</a>
+    </div>
+    <details>
+      <summary>How it works</summary>
+      <p>The wheel starts with eight things to do. Each has a one-in-eight chance.
+      Change any of them or add your own. A completed spin saves the list in Groups if Remember is on.
+      Reopening this page brings back the original eight ideas.</p>
+      <p><a href="odds.html" target="_blank" rel="noopener">How duplicates and copies affect your chances</a></p>
+    </details>
+    <span aria-hidden="true"> · </span>
+    <a href="privacy.html" target="_blank" rel="noopener">Privacy and data</a> · <a href="mailto:byintentdev@gmail.com">Contact</a>
+  </footer>
+  <div id="snackbar" hidden>
+    <span id="removed"><bdi id="removed-name"></bdi> removed</span>
+    <button id="undo" aria-describedby="removed">Undo</button>
+  </div>
+  <div data-nosnippet>
+  <dialog id="preferences" aria-labelledby="preferences-title">
+    <button class="close" aria-label="Close"><svg><use href="#x"/></svg></button>
+    <h2 id="preferences-title">Settings</h2>
+    <label class="line" for="appearance">Appearance
+      <span class="select">
+        <select id="appearance" autocomplete="off">
+          <option value="system">System</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+        <svg><use href="#down"/></svg>
+      </span>
+    </label>
+    <label class="line" for="seconds">Tap duration
+      <span class="select"><select id="seconds"></select><svg><use href="#down"/></svg></span>
+    </label>
+    <label class="remember"><input type="checkbox" id="remember" autocomplete="off" aria-describedby="info">
+        <span>Remember on this device</span>
+      </label>
+    <p id="info">Save the main list, settings and up to 10 recent groups across both editable wheels. Turn off to delete saved data. <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></p>
+    <p id="storage-status" role="status"></p>
+  </dialog>
+  <dialog id="records" aria-labelledby="records-title">
+    <button class="close" aria-label="Close"><svg><use href="#x"/></svg></button>
+    <h2 id="records-title">History</h2>
+    <div class="history-switch" role="group" aria-label="History view">
+      <button id="show-spins" aria-controls="spins-panel" aria-pressed="true">Spins</button>
+      <button id="show-groups" aria-controls="groups-panel" aria-pressed="false">Groups</button>
+    </div>
+    <section id="spins-panel" aria-labelledby="show-spins">
+      <p class="scope">This session</p>
+      <p id="empty">No spins yet.</p>
+      <ol id="recent" aria-label="Recent spins, newest first" tabindex="0"></ol>
+      <button id="forget">Clear spins</button>
+    </section>
+    <section id="groups-panel" aria-labelledby="show-groups" hidden>
+      <p class="scope">On this device</p>
+      <p id="no-groups"></p>
+      <ul id="groups" aria-label="Recent groups"></ul>
+      <button id="clear-groups">Clear groups</button>
+    </section>
+  </dialog>
+  <dialog id="confirm" aria-labelledby="question">
+    <h2 id="question">Clear all options?</h2>
+    <p>Recent groups and spins will stay in History.</p>
+    <button class="close">Cancel</button>
+    <button id="erase" class="primary">Clear all</button>
+  </dialog>
+  </div>
+  <template id="group-row">
+    <li>
+      <button class="load-group"><bdi></bdi><span></span></button>
+      <button class="delete-group"><svg aria-hidden="true"><use href="#x"/></svg></button>
+    </li>
+  </template>
+  <template id="text-editor">
+    <textarea id="option-lines" aria-label="Options, one per line" aria-describedby="limit" rows="6"
+      placeholder="Option" autocomplete="off" spellcheck="false" dir="auto"></textarea>
+  </template>
+  <template id="row">
+    <div class="row">
+      <i></i>
+      <textarea rows="1" wrap="off" enterkeyhint="enter" autocomplete="off" spellcheck="false" placeholder="Option" dir="auto"></textarea>
+      <div class="stepper">
+        <button class="less">−</button>
+        <input class="quantity" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off"
+          role="spinbutton" aria-valuemin="1" aria-describedby="limit">
+        <button class="more">+</button>
+      </div>
+      <span class="chance"></span>
+      <button class="remove-row"><svg><use href="#x"/></svg></button>
+    </div>
+  </template>
+</body>
+</html>
