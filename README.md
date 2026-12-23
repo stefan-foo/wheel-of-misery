@@ -2,11 +2,18 @@
 
 Spin a wheel to pick a name or choose between options at random.
 
-[Wheel of Misery](https://wheel.byintent.dev/) · [How the odds work](https://wheel.byintent.dev/odds) · [Privacy and data](https://wheel.byintent.dev/privacy) · [Contact](mailto:byintentdev@gmail.com)
+[Wheel of Misery](https://wheel.byintent.dev/) · [Yes or No Wheel](https://wheel.byintent.dev/yes-no) · [How the odds work](https://wheel.byintent.dev/odds) · [Privacy and data](https://wheel.byintent.dev/privacy) · [Contact](mailto:byintentdev@gmail.com)
 
 ![A wheel with six lunch options](public/preview.png)
 
-## Spin the wheel
+## Yes or No Wheel
+
+[Yes or No](https://wheel.byintent.dev/yes-no) opens the same wheel with five
+alternating pairs of Yes and No. Each answer has a 50% chance on every spin.
+The options and copies are fixed. History and settings last until reload.
+This preset never reads or changes your saved wheel.
+
+## Custom wheel
 
 Tapping an empty wheel focuses the first option. Add two or more options
 to spin. Pressing Enter adds a row, and pasting several lines
@@ -63,7 +70,7 @@ and previous draws have no effect on the choice. Consecutive results can match.
 
 ## Privacy
 
-The wheel works immediately. Leaving the bottom banner unanswered keeps saving off.
+The custom wheel works immediately. Leaving the bottom banner unanswered keeps saving off.
 Choose **Allow** in the banner or turn on
 **Remember on this device** in Settings to keep the current options, counts,
 editor view, copies, spin duration, sound, appearance and recent groups in `localStorage` without an expiration date. Turn it
@@ -108,7 +115,7 @@ build command `exit 0` and output directory `public`. No environment variables,
 functions or database are required. Keep Web Analytics disabled.
 
 [Response headers](public/_headers) restrict scripts and other resources to
-the site itself. Browsers revalidate the scripts and stylesheet on each visit
+the site itself. The HTML pages request `no-transform` to prevent automatic beacon injection. Browsers revalidate the scripts and stylesheet on each visit
 so the controls and layout match the current HTML. On a different domain,
 update the homepage's WebSite URL, canonical and sharing URLs,
 [robots.txt](public/robots.txt), the [sitemap](public/sitemap.xml) and the

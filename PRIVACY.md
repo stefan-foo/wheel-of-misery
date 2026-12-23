@@ -12,7 +12,7 @@ Kada ne postoji zapis, traka pri dnu stranice nudi „No thanks” i „Allow”
 Točak radi i bez odluke. Korišćenje sajta ne predstavlja pristanak.
 Bez pristanka nema upisa, pa se pitanje ponavlja pri sledećem otvaranju.
 Pamćenje može da se uključi i isključi u podešavanjima.
-Pri otvaranju proverava samo sopstveni ključ u lokalnoj memoriji radi vraćanja prethodno
+Pri otvaranju glavni točak proverava samo sopstveni ključ u lokalnoj memoriji radi vraćanja prethodno
 zatražene funkcije. Ne postavlja poseban identifikator za odbijanje.
 Isključivanje pamćenja uklanja taj zapis. Čuvaju se samo izbor korisnika, popunjene
 opcije i broj ponavljanja svake opcije, način unosa, broj kopija, trajanje okretanja, zvuk, tema i nedavne grupe, bez roka isteka.
@@ -27,6 +27,10 @@ razlikuje ličnu i kućnu upotrebu od drugih obrada. Proceni posebno podatke pos
 javnog sajta. Nemoj pretpostaviti da je celokupan rad javno dostupnog servisa lična
 upotreba samo zato što se veza šalje prijateljima. Izbor pamćenja sam za sebe ne
 daje dozvolu za obradu podataka o drugim ljudima u bilo koju svrhu.
+
+Stranice sa objašnjenjem verovatnoće i privatnosti mogu da pročitaju isti zapis radi primene teme.
+Točak na `/yes-no` ima dve zadate opcije i pet kopija. Ne čita niti menja lokalno skladište.
+Podešavanja i do 50 ishoda ostaju samo u memoriji do ponovnog učitavanja.
 
 ## 2. Posetioci iz EU
 
@@ -45,6 +49,7 @@ objašnjavaju njihov tehnički domet.
   poreklu mogu da pristupe istom lokalnom skladištu.
 - U čistom profilu prati mrežne zahteve, zaglavlja Set-Cookie, kolačiće i skladište.
   Ponovi proveru posle unosa, izvlačenja, uključivanja pamćenja, ponovne posete i brisanja.
+  Proveri i da li otvaranje i korišćenje /yes-no ostavlja ranije sačuvan zapis nepromenjen.
   Imena se ne smeju pojaviti u URL-u, zahtevima ili dnevnicima.
 - Proveri stvarne rokove i lokacije obrade mrežnih zapisa, ugovor, primaoce, eventualne
   međunarodne prenose i bezbednosne funkcije. Na primer, [Cloudflare opisuje kolačiće
@@ -53,6 +58,12 @@ objašnjavaju njihov tehnički domet.
 - Dopuni javno obaveštenje proverenim podacima o rukovaocu, kontaktom i načinom
   ostvarivanja prava, svrhama, pravnim osnovima, čuvanjem i primaocima podataka gde je
   potrebno. Za nedoumice traži pravnu procenu konkretne obrade.
+- Nadimak autora i e-adresa ne moraju biti dovoljni za identifikaciju rukovaoca.
+  Proveri primenu [člana 23 ZZPL](https://www.parlament.gov.rs/upload/archive/files/lat/pdf/zakoni/2018/2959-18-lat.pdf#page=12),
+  osnov obrade zahteva i prepiske, rok brisanja u Gmail-u i uslove prenosa kod pružalaca usluga.
+- Proveri [izveštaje o greškama mreže](https://developers.cloudflare.com/network-error-logging/)
+  i da li Cloudflare poštuje [no-transform](https://developers.cloudflare.com/web-analytics/get-started/).
+  Pregledaj i isporučeni HTML i mrežne zahteve, čak i ako je umetnuta skripta blokirana.
 
 ## 4. Slične usluge
 

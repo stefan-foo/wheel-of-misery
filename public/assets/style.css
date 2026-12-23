@@ -310,6 +310,7 @@ footer:has(+ #snackbar:not([hidden])) { padding-bottom: 68px }
 footer details { display: inline-block }
 footer summary, footer a { padding-block: 8px }
 footer summary { display: inline-block; cursor: pointer; text-decoration: underline; text-underline-offset: .17em }
+.presets a { display: inline-block; padding-inline: 4px; font-weight: 600 }
 footer summary::-webkit-details-marker { display: none }
 footer summary:hover { color: var(--action) }
 footer details[open] { display: block; margin: 0 auto 18px; max-width: 52ch }

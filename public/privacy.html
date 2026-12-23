@@ -24,8 +24,12 @@
   <article>
     <h1>Privacy and data</h1>
     <p><a href="./">Wheel of Misery</a> runs in your browser. The app does not send options or results to a server.
-    It uses no cookies or analytics. No account is required.</p>
-    <h2>What stays on this device?</h2>
+    The app itself sets no cookies and uses no analytics. No account is required.</p>
+    <h2>Yes or No wheel</h2>
+    <p>The <a href="yes-no.html">Yes or No wheel</a> has a fixed list. It doesn’t read or change
+    the custom wheel’s saved data. Sound, appearance, tap duration and the last 50 results
+    stay in memory on that page. Reloading clears them.</p>
+    <h2>Custom wheel</h2>
     <p>The wheel works without answering the banner. Saving stays off if you ignore it
     or choose <strong>No thanks</strong>. Neither choice is stored, so the banner returns on your next visit.</p>
     <p>History shows up to 50 spin results in the open page.
@@ -40,7 +44,8 @@
     The browser keeps up to 10 groups and 300 entries across them, dropping the oldest groups first.
     Changing a count creates a different group. Reordering the list does not. Removing winners does not save a series
     of shorter lists. A saved group can still contain names removed from the current wheel.</p>
-    <p>On opening a page, the app checks for its own record, <code>wheel-of-misery:v1</code>.
+    <p>The custom wheel checks for its saved record, <code>wheel-of-misery:v1</code>, when it opens.
+    The privacy and odds pages can also read this record to apply your chosen appearance.
     This record has no automatic expiry. It stays until you or your browser clear it.
     When the app finds a valid record from an older version, it removes the stored results
     without displaying them. If the browser blocks this update, old data may remain.
@@ -48,7 +53,8 @@
     leave saving off. Use nicknames and avoid sensitive information.</p>
     <h2>How can I delete my data?</h2>
     <p>Uncheck <strong>Remember on this device</strong> to withdraw consent and delete
-    the stored record. The current page stays usable. To clear the visible list, use
+    the stored record. Withdrawal does not affect earlier processing.
+    The current page stays usable. To clear the visible list, use
     the trash icon in Options.</p>
     <p>In <strong>History → Groups</strong>, use × to delete one group or <strong>Clear groups</strong>
     to delete them all. This keeps the current list and settings. A later spin can save the list again.
@@ -58,16 +64,32 @@
     <p>Cloudflare hosts wheel.byintent.dev. To deliver the site and protect it from abuse,
     Cloudflare processes network information such as your IP address, request time, requested
     path and browser details. The wheel keeps your options and results out of those requests.</p>
-    <p>Cloudflare may set security cookies depending on the protection features in use.
+    <p>Some browsers may send <a href="https://developers.cloudflare.com/network-error-logging/">network error reports</a>
+    to Cloudflare to help diagnose connection problems.
+    Cloudflare may set security cookies depending on the protection features in use.
     See <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare’s privacy policy</a>
     for details about processing and retention, and its
     <a href="https://developers.cloudflare.com/fundamentals/reference/policies-compliances/cloudflare-cookies/">guide to security cookies</a>.</p>
+    <h2>What happens if I email you?</h2>
+    <p>I’m <a href="https://github.com/stefan-foo">stefan-foo</a>, the individual who runs Wheel of Misery.
+    You can contact me at <a href="mailto:byintentdev@gmail.com">byintentdev@gmail.com</a>.
+    Email is optional. The wheel doesn’t attach your list or spin history.</p>
+    <p>When you write, I receive your email address, any display name, the subject, your message
+    and any attachments you send. I use these details to answer your question, investigate a problem
+    you report or handle a privacy request.</p>
+    <p>Gmail stores the correspondence, including replies and attachments, until deleted.
+    There is no automatic deletion schedule for these messages. You can ask me to delete
+    a conversation by emailing the same address. Clearing data in the wheel won’t delete email.</p>
+    <p>Cloudflare and Google may process data outside your country. See
+    <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare’s policy</a> and
+    <a href="https://policies.google.com/privacy">Google’s policy</a> for their retention
+    and international transfer practices.</p>
     <h2>Your privacy rights</h2>
-    <p>For privacy requests, email <a href="mailto:byintentdev@gmail.com">byintentdev@gmail.com</a>.
-    I use Gmail to receive your email address and message and respond to your request.</p>
-    <p>Read about access,
-    correction, deletion and complaints on the website of the
-    <a href="https://poverenik.rs/zastita-podataka/kako-da-ostvarite-svoja-prava/?script=lat">Serbian Commissioner for Information of Public Importance and Personal Data Protection</a>.</p>
+    <p>Depending on the law that applies, you can ask for access, correction, deletion,
+    restriction or a copy of your data in a portable format. You can also object to processing
+    and lodge a complaint with the
+    <a href="https://poverenik.rs/zastita-podataka/kako-da-ostvarite-svoja-prava/?script=lat">Serbian Commissioner for Information of Public Importance and Personal Data Protection</a>
+    or your local data protection authority.</p>
     <p><a href="https://github.com/stefan-foo/wheel-of-misery/issues">Report an issue on GitHub (public)</a></p>
   </article>
 </body>

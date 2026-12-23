@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { segments } from '../public/assets/wheel.js'
 
 const file = path => readFileSync(new URL('../public/' + path, import.meta.url))
 const home = file('index.html').toString()
@@ -55,4 +56,32 @@ test('PNG ikone imaju deklarisane dimenzije za pretragu i početni ekran', () =>
     assert.equal(png.toString('ascii', 1, 4), 'PNG')
     assert.equal(png.readUInt32BE(16) + 'x' + png.readUInt32BE(20), sizes)
   }
+})
+
+const preset = file('yes-no.html').toString()
+
+test('Yes or No ima sopstvenu adresu, sliku i veze sa glavnog sajta', () => {
+  const url = 'https://wheel.byintent.dev/yes-no'
+  assert.ok(home.includes('href="yes-no.html" target="_blank" rel="noopener"'))
+  assert.ok(file('odds.html').includes('href="yes-no.html"'))
+  assert.ok(preset.includes('<a href="./">Make your own wheel</a>'))
+  assert.ok(preset.includes('<link rel="canonical" href="' + url + '">'))
+  assert.ok(preset.includes('<meta property="og:url" content="' + url + '">'))
+  assert.ok(preset.includes('<meta property="og:image" content="' + url + '.png">'))
+  assert.ok(preset.includes('<h1 id="title">Yes or No Wheel</h1>'))
+  assert.doesNotMatch(preset, /noindex/)
+  assert.ok(file('sitemap.xml').includes('<loc>' + url + '</loc>'))
+  const image = file('yes-no.png')
+  assert.deepEqual([image.readUInt32BE(16), image.readUInt32BE(20)], [1200, 630])
+})
+
+test('Yes or No ima pet parova bez mogućnosti izmene liste ili broja kopija', () => {
+  const labels = [...preset.matchAll(/<span>(Yes|No)<\/span><span>50%<\/span>/g)].map(match => match[1])
+  const copies = Number(preset.match(/Copies <data value="(\d+)">\1×<\/data>/)[1])
+  assert.deepEqual(labels, ['Yes', 'No'])
+  const order = segments(labels.map(() => 1), copies)
+  assert.deepEqual(order.map(i => labels[i]),
+    ['Yes', 'No', 'Yes', 'No', 'Yes', 'No', 'Yes', 'No', 'Yes', 'No'])
+  assert.doesNotMatch(preset, /<textarea|Read only|id="(copies|shuffle|remove|remember|add|clear|advanced|editor-mode)"/)
+  assert.ok(preset.includes('src="assets/preset.js"'))
 })

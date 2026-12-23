@@ -1,0 +1,14 @@
+header a { display: flex }
+h1 { font-size: 1.5rem; letter-spacing: -.035em; font-weight: 750 }
+data { font-weight: 700 }
+.row { padding-right: 12px; font-size: 1.0625rem; font-weight: 550 }
+.row i { background: var(--choice) }
+.row.selected { font-weight: 750 }
+.row span:last-child { margin-left: auto; font-size: .94rem; font-variant-numeric: tabular-nums }
+.bottom a { display: flex; align-items: center; min-height: 44px; font-size: .94rem; font-weight: 650; color: var(--action) }
+.copies { padding-right: 12px }
+#selection { padding-inline: clamp(32px, 6vw, 60px) }
+@media (max-width: 760px) {
+  h1 { font-size: 1.32rem }
+  .row { font-size: 1rem }
+}
