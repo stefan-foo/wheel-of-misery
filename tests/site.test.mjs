@@ -113,7 +113,7 @@ test('točak aktivnosti otvara osam izmenjivih predloga u istom editoru kao glav
   const ideas = [...list.matchAll(/<li>([^<]+)<\/li>/g)].map(match => match[1])
   assert.equal(ideas.length, 8)
   assert.equal(new Set(ideas).size, 8)
-  assert.ok(ideas.includes('Watch Reels') && ideas.includes('Do the dishes'))
+  for (const idea of ['Watch Reels', 'Do the dishes', 'Vibe code', 'Draw a comic']) assert.ok(ideas.includes(idea))
   const ids = html => [...html.matchAll(/ id="([^"]+)"/g)].map(match => match[1])
   assert.deepEqual(ids(page).filter(id => id !== 'ideas'), ids(home))
   const image = file('activities.png')
