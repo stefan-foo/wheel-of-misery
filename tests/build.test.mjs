@@ -24,7 +24,20 @@ test('objava upisuje ime samo u izlazni HTML i ne menja izvor', t => {
   assert.equal(read('public/privacy.html'), source)
   assert.match(read('dist/privacy.html'), /A &amp; B &lt;test&gt; \$&amp;/)
   assert.doesNotMatch(read('dist/privacy.html'), /data-operator/)
-  for (const path of ['_headers', 'assets/app.js', 'index.html', 'yes-no.html']) {
+  assert.ok(read('dist/index.html').includes('href="what-should-i-do#wheel"'))
+  assert.ok(read('public/index.html').includes('href="what-should-i-do.html#wheel"'))
+  const sitemap = read('dist/sitemap.xml')
+  for (const [, url] of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) {
+    const route = new URL(url).pathname.slice(1) || 'index'
+    const html = read('dist/' + route + '.html')
+    assert.ok(html.includes('<link rel="canonical" href="' + url + '">'))
+    for (const [, target] of html.matchAll(/<a href="([^"]+)"/g)) {
+      const link = new URL(target, url)
+      if (link.origin !== new URL(url).origin) continue
+      assert.ok(sitemap.includes('<loc>' + link.origin + link.pathname + '</loc>'), target)
+    }
+  }
+  for (const path of ['_headers', 'assets/app.js', 'yes-no.png']) {
     assert.equal(read('dist/' + path), read('public/' + path))
   }
 })
