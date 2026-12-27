@@ -2,7 +2,7 @@
 
 Spin a wheel to pick a name or choose between options at random.
 
-[Wheel of Misery](https://wheel.byintent.dev/) · [Yes or No Wheel](https://wheel.byintent.dev/yes-no) · [What should I do?](https://wheel.byintent.dev/what-should-i-do) · [How the odds work](https://wheel.byintent.dev/odds) · [Privacy and data](https://wheel.byintent.dev/privacy) · [Contact](mailto:byintentdev@gmail.com)
+[Wheel of Misery](https://wheel.byintent.dev/) · [Yes or No Wheel](https://wheel.byintent.dev/yes-no) · [What should I do?](https://wheel.byintent.dev/what-should-i-do) · [Odds calculator](https://wheel.byintent.dev/odds) · [Privacy and data](https://wheel.byintent.dev/privacy) · [Contact](mailto:byintentdev@gmail.com)
 
 ![A wheel with six lunch options](public/preview.png)
 
@@ -66,6 +66,10 @@ The wheel supports up to 200 rows of 120 characters each.
   The app generates each click when a peg hits the pointer.
 
 ## How the draw works
+
+The [wheel odds calculator](https://wheel.byintent.dev/odds) compares one spin with
+the chance of being picked at least once over several spins. Enter counts only.
+The calculation assumes the list stays the same and each draw is independent.
 
 Each segment has the same chance. The browser draws a 32-bit number with
 [`crypto.getRandomValues`](https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues).

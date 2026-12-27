@@ -2,7 +2,22 @@ import { advance, angleAt, pegCount, impacts, deflection, strike } from '../publ
 import { draw } from '../public/assets/disc.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { defaultDuration, durations, repetitions, fieldAt, stopAngle, chance, parseCount, segments, removeName, rememberGroup, groupPreviews, optionLines, editLines, randomIndex, landingOffset, sameList, validSession, sessionFrom } from '../public/assets/wheel.js'
+import { defaultDuration, durations, repetitions, fieldAt, stopAngle, chance, chanceAtLeastOnce, parseCount, segments, removeName, rememberGroup, groupPreviews, optionLines, editLines, randomIndex, landingOffset, sameList, validSession, sessionFrom } from '../public/assets/wheel.js'
+
+test('verovatnoća pogotka na istom točku u jednom ili više okretanja', () => {
+  const close = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-12)
+  close(chanceAtLeastOnce(1, 3, 3), 19 / 27)
+  close(chanceAtLeastOnce(5, 10, 3), 7 / 8)
+  close(chanceAtLeastOnce(1, 4000, 1), 1 / 4000)
+  assert.equal(chanceAtLeastOnce(89, 400, 1), 89 / 400)
+  close(chanceAtLeastOnce(3, 3, 50), 1)
+  for (const n of repetitions) {
+    close(chanceAtLeastOnce(2 * n, 5 * n, 4), 1 - 0.6 ** 4)
+  }
+  for (const values of [[0, 1, 2], [2, 1, 1], [1, 0, 2], [1, 2, 0], [1, 2, 1.5], [1, 2, Infinity]]) {
+    assert.throws(() => chanceAtLeastOnce(...values), RangeError)
+  }
+})
 
 test('svaka neprazna linija je zasebna opcija, uključujući ponovljene', () => {
   assert.deepEqual(optionLines('A\r\n \t\r\nB\n\nA\rC\n'), ['A', 'B', 'A', 'C'])

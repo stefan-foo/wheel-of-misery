@@ -29,7 +29,16 @@ test('naziv i opis su usklađeni u pretrazi i pri deljenju', () => {
 test('primeri verovatnoće su povezani sa točkom i dostupni u mapi sajta', () => {
   const odds = file('odds.html').toString()
   const url = 'https://wheel.byintent.dev/odds'
-  assert.ok(home.includes('href="odds.html" target="_blank"'))
+  for (const page of ['index.html', 'yes-no.html', 'what-should-i-do.html']) {
+    const footer = file(page).toString().split('<footer>')[1].split('</footer>')[0]
+    const visible = footer.replace(/<details>[\s\S]*?<\/details>/g, '')
+    assert.match(visible, /<a href="odds.html" target="_blank" rel="noopener">Odds calculator<\/a>/, page)
+  }
+  const title = odds.match(/<title>([^<]+)<\/title>/)[1]
+  assert.ok(odds.includes('<meta property="og:title" content="' + title + '">'))
+  assert.ok(odds.includes('src="assets/odds.js"'))
+  assert.ok(odds.includes('href="assets/odds.css"'))
+  assert.ok(odds.includes('<output for="matches slices spins"'))
   assert.ok(odds.includes('<link rel="canonical" href="' + url + '">'))
   assert.ok(odds.includes('<a href="./">Open Wheel of Misery</a>'))
   assert.ok(file('sitemap.xml').includes('<loc>' + url + '</loc>'))

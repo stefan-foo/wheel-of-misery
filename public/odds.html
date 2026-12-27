@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="color-scheme" content="light dark">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>How Wheel of Misery picks a name</title>
-  <meta name="description" content="See why the same name can come up twice, when duplicates change the odds and how to draw without repeats.">
+  <title>Wheel Odds Calculator | Wheel of Misery</title>
+  <meta name="description" content="Calculate the chance of a name coming up on one spin or at least once over several spins. See how duplicate entries and copies affect your odds.">
   <link rel="canonical" href="https://wheel.byintent.dev/odds">
   <meta property="og:site_name" content="Wheel of Misery">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://wheel.byintent.dev/odds">
-  <meta property="og:title" content="How Wheel of Misery picks a name">
-  <meta property="og:description" content="What changes your chances on the wheel? See what happens when you repeat a name or copy the whole list.">
+  <meta property="og:title" content="Wheel Odds Calculator | Wheel of Misery">
+  <meta property="og:description" content="Calculate the chance of a name coming up on one spin or at least once over several spins. See how duplicate entries and copies affect your odds.">
   <meta property="og:image" content="https://wheel.byintent.dev/preview.png">
   <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="icon" href="favicon-96.png" type="image/png" sizes="96x96">
@@ -20,7 +20,9 @@
   <link rel="manifest" href="site.webmanifest">
   <link rel="stylesheet" href="assets/style.css">
   <link rel="stylesheet" id="dark-theme" href="assets/dark.css" media="(prefers-color-scheme: dark)">
+  <link rel="stylesheet" href="assets/odds.css">
   <script type="module" src="assets/appearance.js"></script>
+  <script type="module" src="assets/odds.js"></script>
 </head>
 <body class="article-page">
   <header>
@@ -28,14 +30,42 @@
     <a href="./">Spin the wheel</a>
   </header>
   <article>
-    <h1>How Wheel of Misery picks a name</h1>
-    <p>Every slice has the same chance. A harder flick makes the wheel spin faster, but
-    it can't steer the pointer toward a name. Your browser picks a slice the moment you
-    let go, then the wheel slows to a stop on that slice.</p>
+    <h1>Wheel odds calculator</h1>
+    <p>What are the chances of landing on your name at least once?
+    Count every slice with your name on it. Keep the wheel the same between spins.</p>
+
+    <fieldset id="calculator" hidden>
+      <legend class="sr-only">Chances for one name or option</legend>
+      <div class="odds-inputs">
+        <label>Your slices<input id="matches" type="number" inputmode="numeric" min="1" value="1" required></label>
+        <label>Total slices<input id="slices" type="number" inputmode="numeric" min="1" value="3" required></label>
+        <label>Spins<input id="spins" type="number" inputmode="numeric" min="1" value="3" required></label>
+      </div>
+      <output for="matches slices spins" aria-atomic="true">
+        <svg viewBox="0 0 132 132" aria-hidden="true" focusable="false">
+          <g transform="rotate(-90 66 66)" fill="none" stroke="var(--line)" stroke-width="13">
+            <circle cx="66" cy="66" r="58"/>
+            <circle cx="66" cy="66" r="40"/>
+            <circle id="one-arc" cx="66" cy="66" r="40" pathLength="1"/>
+            <circle id="many-arc" cx="66" cy="66" r="58" pathLength="1"/>
+          </g>
+          <path transform="translate(42 42) scale(.48) rotate(-10 50 50)" fill="none" stroke="currentColor" stroke-width="7"
+            d="M27 35l12 12m0-12L27 47m34-12 12 12m0-12L61 47M32 71c6-15 30-15 36 0"/>
+        </svg>
+        <span>On one spin <strong id="one-result"></strong></span>
+        <span><span id="many-label"></span> <strong id="many-result"></strong></span>
+      </output>
+      <p id="odds-error" role="status"></p>
+    </fieldset>
+    <noscript><p>Enable JavaScript to change the numbers in the calculator.</p></noscript>
+
+    <h2>One slice, three spins</h2>
+    <p>Alex, Sam and Jo spin to see who does the dishes. Each has a one-in-three chance on any spin.
+    What if they spin once a night for three nights?</p>
+    <p>The chance of missing Alex all three nights is ⅔ × ⅔ × ⅔, about 29.6%.
+    That leaves a <strong>70.4% chance</strong> Alex does the dishes at least once.</p>
 
     <h2>What changes the odds?</h2>
-    <p>Alex, Sam and Jo spin to see who does the dishes. Here's what happens when
-    you repeat one name or copy the whole list.</p>
     <figure class="chances">
       <figcaption>Alex's chance on the next spin</figcaption>
       <div>
@@ -51,7 +81,7 @@
         <ol><li>Alex</li><li>Sam</li><li>Jo</li><li>Alex</li><li>Sam</li><li>Jo</li></ol>
       </div>
     </figure>
-    <p>Select <strong>%</strong> beside Shuffle and set Alex's count to 2 and leave Sam and Jo at 1.
+    <p>Select <strong>%</strong> beside Shuffle. Set Alex's count to 2 and leave Sam and Jo at 1.
     Alex gets two of the four slices, the same as entering Alex twice.
     Each percentage shows the chance for that row.</p>
     <p>With <strong>Copies</strong> set to 2×, everyone gets twice as many slices.
@@ -66,7 +96,8 @@
     that name. If two people share a name, give them distinct labels like Sam K and Sam R.</p>
 
     <h2>Why does the wheel stop close to a line?</h2>
-    <p>The wheel picks the slice first, then chooses where to stop inside it.
+    <p>A harder flick makes the wheel spin faster. It can't steer the pointer toward a name.
+    Wheel of Misery picks the slice first, then chooses where to stop inside it.
     Each outer tenth of the slice gets 20% of stops. The middle gets the other 60%.
     On the <a href="what-should-i-do.html">activity wheel</a>, each of the eight starter ideas
     still has a one-in-eight chance, even on a close call.</p>

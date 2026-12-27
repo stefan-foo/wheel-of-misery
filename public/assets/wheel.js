@@ -67,6 +67,15 @@ export function chance(count, total) {
   return Number(percent.toFixed(percent < 1 ? 2 : 1)) + '%'
 }
 
+// The complement of missing on every independent spin of an unchanged wheel.
+export function chanceAtLeastOnce(count, total, spins) {
+  if (![count, total, spins].every(n => Number.isSafeInteger(n) && n > 0) || count > total) {
+    throw new RangeError('Expected positive whole counts and at least as many slices as matches.')
+  }
+  if (spins === 1) return count / total
+  return -Math.expm1(spins * Math.log1p(-count / total))
+}
+
 export function optionLines(text) {
   if (text.length > maxRows * (maxLength + 2)) return null
   const lines = text.split(/\r\n?|\n/).filter(line => line.trim())

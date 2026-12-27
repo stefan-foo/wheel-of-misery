@@ -26,6 +26,7 @@ test('objava upisuje ime samo u izlazni HTML i ne menja izvor', t => {
   assert.doesNotMatch(read('dist/privacy.html'), /data-operator/)
   assert.ok(read('dist/index.html').includes('href="what-should-i-do#wheel"'))
   assert.ok(read('public/index.html').includes('href="what-should-i-do.html#wheel"'))
+  assert.match(read('dist/indexnow.txt').trim(), /^[0-9a-f]{32}$/)
   const sitemap = read('dist/sitemap.xml')
   for (const [, url] of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) {
     const route = new URL(url).pathname.slice(1) || 'index'

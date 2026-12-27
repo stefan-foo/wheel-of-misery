@@ -6,7 +6,7 @@ const system = darkSheet.media
 export function setAppearance(mode) {
   darkSheet.media = mode === 'system' ? system : mode === 'dark' ? 'all' : 'not all'
   // Carry a temporary choice into a new tab without writing to storage.
-  for (const link of document.querySelectorAll('a[href^="privacy.html"], a[href^="odds.html"]')) {
+  for (const link of document.querySelectorAll('a[href^="privacy"], a[href^="odds"]')) {
     link.hash = mode === 'system' ? '' : mode
   }
 }
