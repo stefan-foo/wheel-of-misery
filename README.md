@@ -124,6 +124,9 @@ node --test
 
 ## Deploy with Cloudflare Pages
 
+When a page’s content or links change substantially, update its `lastmod` date
+in [the sitemap](public/sitemap.xml). Keep dates unchanged for routine builds.
+
 Connect the repository through [Pages Git integration](https://developers.cloudflare.com/pages/configuration/git-integration/github-integration/).
 Use `main` for automatic production deployments, framework preset **None**,
 build command `node build.mjs` and output directory `dist`. Set the production

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://wheel.byintent.dev/</loc></url>
-  <url><loc>https://wheel.byintent.dev/yes-no</loc></url>
-  <url><loc>https://wheel.byintent.dev/what-should-i-do</loc></url>
-  <url><loc>https://wheel.byintent.dev/odds</loc></url>
-  <url><loc>https://wheel.byintent.dev/privacy</loc></url>
+  <url><loc>https://wheel.byintent.dev/</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://wheel.byintent.dev/yes-no</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://wheel.byintent.dev/what-should-i-do</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://wheel.byintent.dev/odds</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://wheel.byintent.dev/privacy</loc><lastmod>2026-12-23</lastmod></url>
 </urlset>

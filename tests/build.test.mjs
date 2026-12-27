@@ -28,7 +28,15 @@ test('objava upisuje ime samo u izlazni HTML i ne menja izvor', t => {
   assert.ok(read('public/index.html').includes('href="what-should-i-do.html#wheel"'))
   assert.match(read('dist/indexnow.txt').trim(), /^[0-9a-f]{32}$/)
   const sitemap = read('dist/sitemap.xml')
-  for (const [, url] of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) {
+  assert.equal(sitemap, read('public/sitemap.xml'))
+  const entries = [...sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)]
+  assert.ok(entries.length > 0)
+  for (const [, entry] of entries) {
+    const [, url] = entry.match(/<loc>([^<]+)<\/loc>/)
+    const dates = [...entry.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)]
+    assert.equal(dates.length, 1, url)
+    const date = dates[0][1]
+    assert.equal(new Date(date).toISOString().slice(0, 10), date, url)
     const route = new URL(url).pathname.slice(1) || 'index'
     const html = read('dist/' + route + '.html')
     assert.ok(html.includes('<link rel="canonical" href="' + url + '">'))
