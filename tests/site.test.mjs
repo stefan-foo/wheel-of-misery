@@ -11,6 +11,7 @@ test('naziv sajta i glavna adresa se poklapaju u HTML-u, JSON-LD i mapi sajta', 
   assert.equal(site['@type'], 'WebSite')
   assert.equal(site.name, 'Wheel of Misery')
   assert.equal(site.url, 'https://wheel.byintent.dev/')
+  assert.equal(site.alternateName, new URL(site.url).hostname)
   assert.ok(home.includes('<title>' + site.name))
   assert.ok(home.includes('<meta property="og:site_name" content="' + site.name + '">'))
   assert.ok(home.includes('<link rel="canonical" href="' + site.url + '">'))

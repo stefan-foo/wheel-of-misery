@@ -443,7 +443,8 @@ dialog .close[aria-label] { position: absolute; right: 8px; top: 15px; width: 44
 @media (min-width: 761px) and (max-width: 970px) {
   .sheet:has(#done:not([hidden])) #count { display: none }
 }
-#status, #limit { font-size: .87rem; color: var(--quiet); margin-top: 0 }
+.list-hint, #status, #limit { font-size: .87rem; color: var(--quiet); margin-top: 0 }
+.list-hint { margin-bottom: 0; line-height: 1.4; text-wrap: pretty }
 #limit { color: var(--error) }
 #limit:empty, #status:empty { display: none }
 #rows:has(.row:only-child textarea:placeholder-shown) .row { background: var(--sheet); border: 1px solid var(--edge); padding-inline: 12px; border-radius: 10px; margin-block: 6px 10px }
